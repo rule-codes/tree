@@ -99,7 +99,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Index", package: "index"),
                 .product(name: "Store", package: "store"),
-                .product(name: "Property", package: "property", condition: .when(traits: ["Property"])),
+                .product(name: "Property", package: "property"),
                 .product(name: "Queue", package: "queue"),
                 .product(name: "Stack", package: "stack"),
                 .product(name: "Storage", package: "storage"),
@@ -143,7 +143,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Tree"),
                 .product(name: "Index", package: "index"),
-                .product(name: "Dictionary", package: "dictionary", condition: .when(traits: ["Dictionary"])),
+                .product(name: "Dictionary", package: "dictionary"),
                 .product(
                     name: "Dictionary Ordered Core",
                     package: "dictionary", condition: .when(traits: ["Dictionary"])),
