@@ -42,7 +42,7 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "Dictionary", description: "Tree Keyed: keyed trees, over Dictionary"),
+        .trait(name: "Dictionary", description: "Tree Keyed: keyed trees, over Dictionary", enabledTraits: ["Property"]),
         .trait(name: "Property", description: "Tree traversal and child property accessors.")
     ],
     dependencies: [
