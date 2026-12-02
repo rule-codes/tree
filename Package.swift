@@ -24,8 +24,25 @@ let package = Package(
             name: "Tree Apple Foundation Integration",
             targets: ["Tree Apple Foundation Integration"]
         ),
+        .library(
+            name: "Tree Keyed",
+            targets: ["Tree Keyed"]
+        ),
+        .library(
+            name: "Tree Keyed Test Support",
+            targets: ["Tree Keyed Test Support"]
+        ),
+        .library(
+            name: "Tree N",
+            targets: ["Tree N"]
+        ),
+        .library(
+            name: "Tree N Test Support",
+            targets: ["Tree N Test Support"]
+        ),
     ],
     traits: [
+        .trait(name: "Dictionary", description: "Tree Keyed: keyed trees, over Dictionary"),
         .trait(name: "Property", description: "Tree traversal and child property accessors.")
     ],
     dependencies: [
@@ -55,6 +72,26 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/ownership-shared", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/dictionary",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/hash-table",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/iterator",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/sequence",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/array",
+            branch: "main"
+        ),
     ],
     targets: [
         .target(
@@ -100,6 +137,110 @@ let package = Package(
                 .product(name: "Ownership Shared Primitive", package: "ownership-shared"),
                 .product(name: "Tagged", package: "tagged"),
             ]
+        ),
+        .target(
+            name: "Tree Keyed",
+            dependencies: [
+                .target(name: "Tree"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Dictionary", package: "dictionary", condition: .when(traits: ["Dictionary"])),
+                .product(
+                    name: "Dictionary Ordered Core",
+                    package: "dictionary", condition: .when(traits: ["Dictionary"])),
+                .product(
+                    name: "Dictionary Ordered",
+                    package: "dictionary", condition: .when(traits: ["Dictionary"])),
+                .product(name: "Hash Indexed Primitive", package: "hash-table"),
+                .product(name: "Hash Table Primitive", package: "hash-table"),
+                .product(
+                    name: "Ownership Shared Primitive",
+                    package: "ownership-shared"
+                ),
+                .product(
+                    name: "Buffer Linear Primitive",
+                    package: "buffer-linear"
+                ),
+                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Stack", package: "stack"),
+                .product(name: "Queue", package: "queue"),
+                .product(name: "Iterator", package: "iterator"),
+                .product(name: "Sequence", package: "sequence"),
+                .product(name: "Property", package: "property"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear Bounded Primitive", package: "buffer-linear"),
+                .product(name: "Memory Allocator Pool", package: "memory-allocation"),
+                .product(name: "Memory Pool", package: "memory-allocation"),
+                .product(name: "Memory Allocator", package: "memory-allocation"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Store", package: "store"),
+            ],
+            path: "Sources/Tree Keyed"
+        ),
+        .target(
+            name: "Tree Keyed Test Support",
+            dependencies: [
+                .target(name: "Tree Keyed"),
+                .product(name: "Index Test Support", package: "index"),
+            ],
+            path: "Tests/Tree Keyed Test Support"
+        ),
+        .testTarget(
+            name: "Tree Keyed Tests",
+            dependencies: [
+                .target(name: "Tree Keyed"),
+                .target(name: "Tree Keyed Test Support"),
+            ],
+            path: "Tests/Tree Keyed Tests"
+        ),
+        .target(
+            name: "Tree N",
+            dependencies: [
+                .target(name: "Tree"),
+                .product(name: "Index", package: "index"),
+                .product(
+                    name: "Ownership Shared Primitive",
+                    package: "ownership-shared"
+                ),
+                .product(
+                    name: "Buffer Linear Primitive",
+                    package: "buffer-linear"
+                ),
+                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Stack", package: "stack"),
+                .product(name: "Queue", package: "queue"),
+                .product(name: "Iterator", package: "iterator"),
+                .product(name: "Sequence", package: "sequence"),
+                .product(name: "Property", package: "property"),
+                .product(name: "Storage", package: "storage"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer Linear Bounded Primitive", package: "buffer-linear"),
+                .product(name: "Memory Allocator Pool", package: "memory-allocation"),
+                .product(name: "Memory Pool", package: "memory-allocation"),
+                .product(name: "Memory Allocator", package: "memory-allocation"),
+                .product(name: "Memory", package: "memory"),
+                .product(name: "Store", package: "store"),
+            ],
+            path: "Sources/Tree N"
+        ),
+        .target(
+            name: "Tree N Test Support",
+            dependencies: [
+                .target(name: "Tree N"),
+                .product(name: "Index Test Support", package: "index"),
+            ],
+            path: "Tests/Tree N Test Support"
+        ),
+        .testTarget(
+            name: "Tree N Tests",
+            dependencies: [
+                .target(name: "Tree N"),
+                .target(name: "Tree N Test Support"),
+                .product(name: "Array", package: "array"),
+                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Sequence", package: "sequence"),
+            ],
+            path: "Tests/Tree N Tests"
         ),
     ],
     swiftLanguageModes: [.v6]
