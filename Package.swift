@@ -42,8 +42,7 @@ let package = Package(
         ),
     ],
     traits: [
-        .trait(name: "Dictionary", description: "Tree Keyed: keyed trees, over Dictionary", enabledTraits: ["Property"]),
-        .trait(name: "Property", description: "Tree traversal and child property accessors.")
+        .trait(name: "Dictionary", description: "Tree Keyed: keyed trees, over Dictionary")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/property", branch: "main"),
