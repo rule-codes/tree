@@ -1,9 +1,9 @@
 public import Buffer
-public import Buffer_Ring_Primitive
+public import Buffer_Ring
 public import Iterator
 public import Memory
 public import Memory_Allocator
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 public import Queue
 public import Storage
 public import Store
@@ -19,14 +19,14 @@ extension __TreeNOrder.Level {
         @usableFromInline
         var pending:
             __Queue<
-                Ownership.Shared<Store.Generational.Handle, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>
+                Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>.Shared
             >
 
         @usableFromInline
         init(tree: __Tree<S>) {
             self.tree = tree
             self.pending = __Queue<
-                Ownership.Shared<Store.Generational.Handle, Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>
+                Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>.Shared
             >()
 
             if let rootHandle = tree._rootHandle {

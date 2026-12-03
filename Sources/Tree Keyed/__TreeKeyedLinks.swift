@@ -1,13 +1,13 @@
 #if Dictionary
     public import Buffer
-    public import Buffer_Linear_Primitive
+    public import Buffer_Linear
     public import Dictionary
     public import Dictionary_Ordered_Core
     public import Hash_Indexed_Primitive
     public import Hash_Table_Primitive
     public import Memory
     public import Memory_Allocator
-    public import Ownership_Shared_Primitive
+    public import Buffer_Shared
     public import Storage
     public import Store
 
@@ -16,10 +16,7 @@
 
         @usableFromInline
         typealias Children = __DictionaryOrdered<
-            Ownership.Shared<
-                Hash.Entry<Key, Store.Generational.Handle>,
-                Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<Key, Store.Generational.Handle>>>.Linear>
-            >
+            Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<Key, Store.Generational.Handle>>>.Linear>>.Shared
         >
 
         @usableFromInline var children: Children

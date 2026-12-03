@@ -1,4 +1,4 @@
-public import Buffer_Ring_Primitive
+public import Buffer_Ring
 public import Index
 public import Memory_Allocator_Protocol
 public import Memory_Small

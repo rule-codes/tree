@@ -64,11 +64,8 @@ let package = Package(
             url: "https://github.com/rule-codes/stack",
             branch: "main"
         ),
-        .package(url: "https://github.com/rule-codes/buffer-ring", branch: "main"),
-        .package(url: "https://github.com/rule-codes/buffer", branch: "main"),
-        .package(url: "https://github.com/rule-codes/buffer-linear", branch: "main"),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Shared"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["MemorySmall"]),
-        .package(url: "https://github.com/rule-codes/ownership-shared", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/dictionary",
@@ -103,7 +100,7 @@ let package = Package(
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Memory Allocator Protocol", package: "memory"),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Buffer Ring", package: "buffer"),
             ]
         ),
         .target(
@@ -125,14 +122,13 @@ let package = Package(
                 .product(name: "Store", package: "store"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear Primitive", package: "buffer-linear"),
-                .product(name: "Buffer Linear Bounded Primitive", package: "buffer-linear"),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Memory Allocator Pool", package: "memory"),
                 .product(name: "Memory Pool", package: "memory"),
                 .product(name: "Memory Allocator", package: "memory"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Ownership Shared Primitive", package: "ownership-shared"),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
@@ -150,15 +146,9 @@ let package = Package(
                     package: "dictionary", condition: .when(traits: ["Dictionary"])),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Stack", package: "stack"),
                 .product(name: "Queue", package: "queue"),
                 .product(name: "Iterator", package: "iterator"),
@@ -166,7 +156,6 @@ let package = Package(
                 .product(name: "Property", package: "property"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear Bounded Primitive", package: "buffer-linear"),
                 .product(name: "Memory Allocator Pool", package: "memory"),
                 .product(name: "Memory Pool", package: "memory"),
                 .product(name: "Memory Allocator", package: "memory"),
@@ -196,15 +185,9 @@ let package = Package(
             dependencies: [
                 .target(name: "Tree"),
                 .product(name: "Index", package: "index"),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
-                .product(name: "Buffer Ring Primitive", package: "buffer-ring"),
+                .product(name: "Buffer Shared", package: "buffer"),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Stack", package: "stack"),
                 .product(name: "Queue", package: "queue"),
                 .product(name: "Iterator", package: "iterator"),
@@ -212,7 +195,6 @@ let package = Package(
                 .product(name: "Property", package: "property"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Buffer Linear Bounded Primitive", package: "buffer-linear"),
                 .product(name: "Memory Allocator Pool", package: "memory"),
                 .product(name: "Memory Pool", package: "memory"),
                 .product(name: "Memory Allocator", package: "memory"),
