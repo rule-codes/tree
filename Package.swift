@@ -139,6 +139,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Tree Keyed"),
                 .product(name: "Index Test Support", package: "index"),
+                .product(name: "Sequence", package: "sequence"),
             ],
             path: "Tests/Tree Keyed Tests"
         ),
