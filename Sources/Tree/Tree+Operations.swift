@@ -9,16 +9,10 @@ public import Store
 
 extension __Tree where S: __TreeStorage & ~Copyable {
 
-    public typealias Element = S.Element
-
-    public typealias Address = S.Address
-
-    public typealias Count = Index::Index<S.Element>.Count
-
     public typealias InsertPosition = __TreeInsertPosition<S.Address>
 
     @inlinable
-    public var count: Count {
+    public var count: Index::Index<S.Element>.Count {
 
         storage._count
     }
@@ -31,7 +25,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     @inlinable
     package func _decode(
         _ position: __TreePosition
-    ) throws(__TreeError) -> Store.Generational.Handle {
+    ) throws(Position.Error) -> Store.Generational.Handle {
         guard let handle = storage._liveHandle(position) else { throw .invalidPosition }
         return handle
     }
@@ -46,14 +40,14 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     }
 
     @inlinable
-    public func validate(_ position: __TreePosition) throws(__TreeError) {
+    public func validate(_ position: __TreePosition) throws(Position.Error) {
         _ = try _decode(position)
     }
 
     @inlinable
     public func _child(of position: __TreePosition, at address: S.Address) -> __TreePosition? {
 
-        guard let handle = try? _decode(position),
+        guard let handle = storage._liveHandle(position),
             let childHandle = storage._childHandle(at: handle, address: address)
         else { return nil }
         return _position(of: childHandle)
@@ -62,14 +56,14 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     @inlinable
     public func parent(of position: __TreePosition) -> __TreePosition? {
 
-        guard let handle = try? _decode(position),
+        guard let handle = storage._liveHandle(position),
             let parentHandle = storage._parentHandle(of: handle)
         else { return nil }
         return _position(of: parentHandle)
     }
 
     @inlinable
-    public func _childCount(at handle: Store.Generational.Handle) -> Int {
+    public func _childCount(at handle: Store.Generational.Handle) -> Index::Index<S.Element>.Count {
         storage._childCount(at: handle)
     }
 
@@ -89,8 +83,8 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     @inlinable
     public func isLeaf(_ position: __TreePosition) -> Bool {
 
-        guard let handle = try? _decode(position) else { return false }
-        return storage._childCount(at: handle) == 0
+        guard let handle = storage._liveHandle(position) else { return false }
+        return storage._childCount(at: handle) == .zero
     }
 
     @inlinable
@@ -99,7 +93,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
         _ body: (borrowing S.Element) -> R
     ) -> R? {
 
-        guard let handle = try? _decode(position) else { return nil }
+        guard let handle = storage._liveHandle(position) else { return nil }
         return storage._withElement(at: handle, body)
     }
 
@@ -118,7 +112,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
         _ body: (inout S.Element) -> R
     ) -> R? {
 
-        guard let handle = try? _decode(position) else { return nil }
+        guard let handle = storage._liveHandle(position) else { return nil }
         return storage._withElementMut(at: handle, body)
     }
 
@@ -127,7 +121,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     public mutating func insert(
         _ element: consuming S.Element,
         at position: __TreeInsertPosition<S.Address>
-    ) throws(__TreeError) -> __TreePosition {
+    ) throws(Position.Error) -> __TreePosition {
         switch position {
         case .root:
             guard storage._rootHandle == nil else { throw .rootOccupied }
@@ -146,9 +140,9 @@ extension __Tree where S: __TreeStorage & ~Copyable {
 
     @inlinable
     @discardableResult
-    public mutating func remove(at position: __TreePosition) throws(__TreeError) -> S.Element {
+    public mutating func remove(at position: __TreePosition) throws(Position.Error) -> S.Element {
         let handle = try _decode(position)
-        guard storage._childCount(at: handle) == 0 else { throw .cannotRemoveNonLeaf }
+        guard storage._childCount(at: handle) == .zero else { throw .cannotRemoveNonLeaf }
         if let parentHandle = storage._parentHandle(of: handle) {
             storage._unlinkChild(handle, from: parentHandle)
         } else {
@@ -174,7 +168,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     }
 
     @inlinable
-    public mutating func removeSubtree(at position: __TreePosition) throws(__TreeError) {
+    public mutating func removeSubtree(at position: __TreePosition) throws(Position.Error) {
         let handle = try _decode(position)
         if let parentHandle = storage._parentHandle(of: handle) {
             storage._unlinkChild(handle, from: parentHandle)

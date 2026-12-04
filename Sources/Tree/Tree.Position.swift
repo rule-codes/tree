@@ -13,7 +13,7 @@ public struct __TreePosition: Sendable, Equatable, Hashable {
     }
 
     @inlinable
-    public init<T: ~Copyable & ~Escapable>(index: Index<T>, token: Int) {
+    package init<T: ~Copyable & ~Escapable>(index: Index<T>, token: Int) {
         self.init(index: index.retag(Self.self), token: token)
     }
 
@@ -24,6 +24,11 @@ public struct __TreePosition: Sendable, Equatable, Hashable {
             token: token
         )
     }
+}
+
+extension __TreePosition {
+
+    public typealias Error = __TreeError
 }
 
 extension __Tree where S: ~Copyable {

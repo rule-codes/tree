@@ -1,3 +1,4 @@
+public import Index
 public import Property
 internal import Storage
 public import Store
@@ -23,7 +24,7 @@ where Base: __TreeProtocol & ~Copyable, Tag == __TreeChild {
     }
 
     @inlinable
-    public func count(of position: __TreePosition) -> Int? {
+    public func count(of position: __TreePosition) -> Index<Base.Element>.Count? {
         guard let handle = base.value._liveHandle(position) else { return nil }
         return base.value._childCount(at: handle)
     }

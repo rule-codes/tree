@@ -17,32 +17,17 @@ let package = Package(
             targets: ["Tree"]
         ),
         .library(
-            name: "Tree Standard Library Integration",
-            targets: ["Tree Standard Library Integration"]
-        ),
-        .library(
-            name: "Tree Apple Foundation Integration",
-            targets: ["Tree Apple Foundation Integration"]
-        ),
-        .library(
             name: "Tree Keyed",
             targets: ["Tree Keyed"]
-        ),
-        .library(
-            name: "Tree Keyed Test Support",
-            targets: ["Tree Keyed Test Support"]
         ),
         .library(
             name: "Tree N",
             targets: ["Tree N"]
         ),
-        .library(
-            name: "Tree N Test Support",
-            targets: ["Tree N Test Support"]
-        ),
     ],
     traits: [
-        .trait(name: "Dictionary", description: "Tree Keyed: keyed trees, over Dictionary")
+        .trait(name: "Dictionary", description: "Tree Keyed: keyed trees, over Dictionary"),
+        .trait(name: "Sequence", description: "Tree N: trees of n children, traversed as a Sequence"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/property", branch: "main"),
@@ -103,17 +88,6 @@ let package = Package(
                 .product(name: "Buffer Ring", package: "buffer"),
             ]
         ),
-        .target(
-            name: "Tree Standard Library Integration",
-            dependencies: [.target(name: "Tree")]
-        ),
-        .target(
-            name: "Tree Apple Foundation Integration",
-            dependencies: [
-                .target(name: "Tree"),
-                .target(name: "Tree Standard Library Integration"),
-            ]
-        ),
         .testTarget(
             name: "Tree Tests",
             dependencies: [
@@ -138,12 +112,8 @@ let package = Package(
                 .target(name: "Tree"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Dictionary", package: "dictionary"),
-                .product(
-                    name: "Dictionary Ordered Core",
-                    package: "dictionary", condition: .when(traits: ["Dictionary"])),
-                .product(
-                    name: "Dictionary Ordered",
-                    package: "dictionary", condition: .when(traits: ["Dictionary"])),
+                .product(name: "Dictionary Ordered Core", package: "dictionary"),
+                .product(name: "Dictionary Ordered", package: "dictionary"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
                 .product(name: "Buffer Shared", package: "buffer"),
@@ -164,19 +134,11 @@ let package = Package(
             ],
             path: "Sources/Tree Keyed"
         ),
-        .target(
-            name: "Tree Keyed Test Support",
-            dependencies: [
-                .target(name: "Tree Keyed"),
-                .product(name: "Index Test Support", package: "index"),
-            ],
-            path: "Tests/Tree Keyed Test Support"
-        ),
         .testTarget(
             name: "Tree Keyed Tests",
             dependencies: [
                 .target(name: "Tree Keyed"),
-                .target(name: "Tree Keyed Test Support"),
+                .product(name: "Index Test Support", package: "index"),
             ],
             path: "Tests/Tree Keyed Tests"
         ),
@@ -203,19 +165,11 @@ let package = Package(
             ],
             path: "Sources/Tree N"
         ),
-        .target(
-            name: "Tree N Test Support",
-            dependencies: [
-                .target(name: "Tree N"),
-                .product(name: "Index Test Support", package: "index"),
-            ],
-            path: "Tests/Tree N Test Support"
-        ),
         .testTarget(
             name: "Tree N Tests",
             dependencies: [
                 .target(name: "Tree N"),
-                .target(name: "Tree N Test Support"),
+                .product(name: "Index Test Support", package: "index"),
                 .product(name: "Array", package: "array"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Sequence", package: "sequence"),

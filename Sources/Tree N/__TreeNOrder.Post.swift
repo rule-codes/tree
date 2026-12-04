@@ -1,4 +1,6 @@
-extension __TreeNOrder {
+#if Sequence
+    extension __TreeNOrder {
 
-    public enum Post {}
-}
+        public enum Post {}
+    }
+#endif

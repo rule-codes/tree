@@ -5,10 +5,10 @@
 
     @inlinable
     public func zip<Key: Swift::Hashable, A: Copyable, B: Copyable>(
-        _ lhs: __Tree<TreeStorage.Keyed<A, Key>>,
-        _ rhs: __Tree<TreeStorage.Keyed<B, Key>>
-    ) -> __Tree<TreeStorage.Keyed<(A, B), Key>> {
-        var result = __Tree<TreeStorage.Keyed<(A, B), Key>>()
+        _ lhs: __Tree<__TreeColumn.Keyed<A, Key>>,
+        _ rhs: __Tree<__TreeColumn.Keyed<B, Key>>
+    ) -> __Tree<__TreeColumn.Keyed<(A, B), Key>> {
+        var result = __Tree<__TreeColumn.Keyed<(A, B), Key>>()
 
         guard let lhsRoot = lhs._rootHandle, let rhsRoot = rhs._rootHandle else {
             return result

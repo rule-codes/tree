@@ -58,7 +58,7 @@ public protocol __TreeStorage: ~Copyable {
         from parent: Store.Generational.Handle
     )
 
-    func _childCount(at handle: Store.Generational.Handle) -> Int
+    func _childCount(at handle: Store.Generational.Handle) -> Index::Index<Element>.Count
 
     func _forEachChild(
         at handle: Store.Generational.Handle,

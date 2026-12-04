@@ -1,28 +1,30 @@
-public import Property
-public import Stack
-public import Tree
+#if Sequence
+    public import Property
+    public import Stack
+    public import Tree
 
-extension Property::Property.Borrow
-where Base: __TreeProtocol & ~Copyable, Tag == __TreeForEach, Base.Address == __TreeNChildSlot<2> {
+    extension Property::Property.Borrow
+    where Base: __TreeProtocol & ~Copyable, Tag == __TreeForEach, Base.Address == __TreeNChildSlot<2> {
 
-    @inlinable
-    public func inOrder(_ body: (borrowing Base.Element) -> Void) {
-        guard let root = base.value.root else { return }
-        var pending = Stack<__TreePosition>()
-        var current: __TreePosition? = root
+        @inlinable
+        public func inOrder(_ body: (borrowing Base.Element) -> Void) {
+            guard let root = base.value.root else { return }
+            var pending = Stack<__TreePosition>()
+            var current: __TreePosition? = root
 
-        while current != nil || !pending.isEmpty {
+            while current != nil || !pending.isEmpty {
 
-            while let c = current {
-                pending.push(c)
-                current = base.value._child(of: c, at: .left)
+                while let c = current {
+                    pending.push(c)
+                    current = base.value._child(of: c, at: .left)
+                }
+
+                guard let c = pending.pop() else { break }
+                if let handle = base.value._liveHandle(c) {
+                    base.value._withElement(at: handle) { body($0) }
+                }
+                current = base.value._child(of: c, at: .right)
             }
-
-            guard let c = pending.pop() else { break }
-            if let handle = base.value._liveHandle(c) {
-                base.value._withElement(at: handle) { body($0) }
-            }
-            current = base.value._child(of: c, at: .right)
         }
     }
-}
+#endif

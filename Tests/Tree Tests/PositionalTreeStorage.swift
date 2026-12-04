@@ -1,9 +1,9 @@
+import Buffer_Shared
 import Index
 import Memory
 import Memory_Allocator
 import Memory_Allocator_Pool
 import Memory_Pool
-import Buffer_Shared
 import Storage
 import Store
 import Tree
@@ -215,8 +215,8 @@ extension PositionalTreeStorage: __TreeStorage where Element: ~Copyable {
             if let position = $0.firstIndex(of: child) { $0.remove(at: position) }
         }
     }
-    func _childCount(at handle: Store::Store.Generational.Handle) -> Int {
-        _arena.withLinks(at: handle) { $0.count }
+    func _childCount(at handle: Store::Store.Generational.Handle) -> Index<Element>.Count {
+        Index<Element>.Count(UInt(_arena.withLinks(at: handle) { $0.count }))
     }
     func _forEachChild(
         at handle: Store::Store.Generational.Handle,

@@ -5,8 +5,7 @@
             from old: borrowing Self,
             to new: borrowing Self
         ) -> __TreeKeyedDiff<Key, Value> {
-            typealias Operation = __TreeKeyedDiff<Key, Value>.Operation
-            var operations: [Operation] = []
+            var operations: [__TreeKeyedDiff<Key, Value>.Operation] = []
 
             switch (old.root, new.root) {
             case (nil, nil):
@@ -84,32 +83,6 @@
             }
 
             return .init(operations: operations)
-        }
-    }
-
-    extension __Tree where S: __TreeKeyedStorage, S.Element: Copyable {
-
-        @usableFromInline
-        static func _collectSubtree(
-            of tree: borrowing Self,
-            at position: Position,
-            path: [Key],
-            emit: ([Key], Value) -> Void
-        ) {
-            var pending: [(position: Position, path: [Key])] = [(position, path)]
-
-            while let (pos, currentPath) = pending.popLast() {
-                if let value = tree.peek(at: pos) {
-                    emit(currentPath, value)
-                }
-
-                if let children = tree.children(of: pos) {
-
-                    for (key, childPos) in children.reversed() {
-                        pending.append((childPos, currentPath + [key]))
-                    }
-                }
-            }
         }
     }
 #endif

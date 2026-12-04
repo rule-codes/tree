@@ -1,6 +1,8 @@
-public import Tree
+#if Sequence
+    public import Tree
 
-public protocol __TreeNStorage: __TreeStorage, ~Copyable where Error == __TreeError {
+    public protocol __TreeNStorage: __TreeStorage, ~Copyable where Error == __TreeError {
 
-    static var _arity: Int { get }
-}
+        static var _arity: Int { get }
+    }
+#endif

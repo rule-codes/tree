@@ -1,52 +1,54 @@
-public import Buffer
-public import Buffer_Ring
-public import Iterator
-public import Memory
-public import Memory_Allocator
-public import Buffer_Shared
-public import Queue
-public import Storage
-public import Store
-public import Tree
+#if Sequence
+    public import Buffer
+    public import Buffer_Ring
+    public import Iterator
+    public import Memory
+    public import Memory_Allocator
+    public import Buffer_Shared
+    public import Queue
+    public import Storage
+    public import Store
+    public import Tree
 
-extension __TreeNOrder.Level {
+    extension __TreeNOrder.Level {
 
-    public struct Iterator<S: __TreeNStorage>: Iterator::Iterator.`Protocol`
-    where S.Element: Copyable {
-        @usableFromInline
-        let tree: __Tree<S>
+        public struct Iterator<S: __TreeNStorage>: Iterator::Iterator.`Protocol`
+        where S.Element: Copyable {
+            @usableFromInline
+            let tree: __Tree<S>
 
-        @usableFromInline
-        var pending:
-            __Queue<
-                Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>.Shared
-            >
+            @usableFromInline
+            var pending:
+                __Queue<
+                    Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>.Shared
+                >
 
-        @usableFromInline
-        init(tree: __Tree<S>) {
-            self.tree = tree
-            self.pending = __Queue<
-                Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>.Shared
-            >()
+            @usableFromInline
+            init(tree: __Tree<S>) {
+                self.tree = tree
+                self.pending = __Queue<
+                    Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>.Shared
+                >()
 
-            if let rootHandle = tree._rootHandle {
-                pending.enqueue(rootHandle)
+                if let rootHandle = tree._rootHandle {
+                    pending.enqueue(rootHandle)
+                }
             }
         }
     }
-}
 
-extension __TreeNOrder.Level.Iterator {
-    @inlinable
-    public mutating func next() -> S.Element? {
-        guard let handle = pending.dequeue() else { return nil }
+    extension __TreeNOrder.Level.Iterator {
+        @inlinable
+        public mutating func next() -> S.Element? {
+            guard let handle = pending.dequeue() else { return nil }
 
-        let value = tree._value(of: handle)
+            let value = tree._value(of: handle)
 
-        for child in tree._childHandles(of: handle) {
-            pending.enqueue(child)
+            for child in tree._childHandles(of: handle) {
+                pending.enqueue(child)
+            }
+
+            return value
         }
-
-        return value
     }
-}
+#endif

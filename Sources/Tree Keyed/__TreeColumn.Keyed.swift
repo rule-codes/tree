@@ -7,7 +7,7 @@
     public import Store
     public import Tree
 
-    extension TreeStorage {
+    extension __TreeColumn {
 
         public struct Keyed<Element: ~Copyable, Key: Swift::Hashable>: ~Copyable {
 
@@ -38,7 +38,7 @@
         }
     }
 
-    extension TreeStorage.Keyed: __TreeStorage where Element: ~Copyable {
+    extension __TreeColumn.Keyed: __TreeStorage where Element: ~Copyable {
 
         @inlinable
         public var _count: Index<Element>.Count { _arena.count }
@@ -103,7 +103,7 @@
         public func _validateLink(
             to parent: Store.Generational.Handle,
             at address: Key
-        ) throws(__TreeError) {
+        ) throws(__TreePosition.Error) {
             let occupied = _arena.withLinks(at: parent) { $0.children.contains(key: address) }
             if occupied { throw .slotOccupied }
         }
@@ -128,8 +128,8 @@
         }
 
         @inlinable
-        public func _childCount(at handle: Store.Generational.Handle) -> Int {
-            Int(bitPattern: _arena.withLinks(at: handle) { $0.children.count })
+        public func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count {
+            _arena.withLinks(at: handle) { $0.children.count }.retag(Element.self)
         }
 
         @inlinable
@@ -143,7 +143,7 @@
         }
     }
 
-    extension TreeStorage.Keyed: __TreeKeyedStorage {
+    extension __TreeColumn.Keyed: __TreeKeyedStorage {
 
         @inlinable
         public func _parentKey(of handle: Store.Generational.Handle) -> Key? {
@@ -162,42 +162,42 @@
         }
     }
 
-    extension TreeStorage.Keyed: Copyable where Element: Copyable {}
+    extension __TreeColumn.Keyed: Copyable where Element: Copyable {}
 
-    extension TreeStorage.Keyed: Sendable where Element: Sendable, Key: Sendable {}
+    extension __TreeColumn.Keyed: Sendable where Element: Sendable, Key: Sendable {}
 
     extension __Tree where S: ~Copyable {
 
         @inlinable
         public init<Element: ~Copyable, Key: Swift::Hashable>()
-        where S == TreeStorage.Keyed<Element, Key> {
-            self.init(storage: TreeStorage.Keyed<Element, Key>())
+        where S == __TreeColumn.Keyed<Element, Key> {
+            self.init(storage: __TreeColumn.Keyed<Element, Key>())
         }
 
         @inlinable
         public init<Element: ~Copyable, Key: Swift::Hashable>(
             minimumCapacity: Index::Index<Element>.Count
-        ) where S == TreeStorage.Keyed<Element, Key> {
-            self.init(storage: TreeStorage.Keyed<Element, Key>(minimumCapacity: minimumCapacity))
+        ) where S == __TreeColumn.Keyed<Element, Key> {
+            self.init(storage: __TreeColumn.Keyed<Element, Key>(minimumCapacity: minimumCapacity))
         }
 
         @inlinable
         public init<Element, Key: Swift::Hashable>()
-        where S == TreeStorage.Keyed<Element, Key> {
-            self.init(storage: TreeStorage.Keyed<Element, Key>())
+        where S == __TreeColumn.Keyed<Element, Key> {
+            self.init(storage: __TreeColumn.Keyed<Element, Key>())
         }
 
         @inlinable
         public init<Element, Key: Swift::Hashable>(
             minimumCapacity: Index::Index<Element>.Count
-        ) where S == TreeStorage.Keyed<Element, Key> {
-            self.init(storage: TreeStorage.Keyed<Element, Key>(minimumCapacity: minimumCapacity))
+        ) where S == __TreeColumn.Keyed<Element, Key> {
+            self.init(storage: __TreeColumn.Keyed<Element, Key>(minimumCapacity: minimumCapacity))
         }
 
         @inlinable
         public init<Element, Key: Swift::Hashable>(rootValue: consuming Element)
-        where S == TreeStorage.Keyed<Element, Key> {
-            self.init(storage: TreeStorage.Keyed<Element, Key>())
+        where S == __TreeColumn.Keyed<Element, Key> {
+            self.init(storage: __TreeColumn.Keyed<Element, Key>())
             let handle = _storage._insertNode(rootValue, parent: nil)
             _storage._rootHandle = handle
         }

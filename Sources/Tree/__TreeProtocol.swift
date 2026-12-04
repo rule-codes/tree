@@ -1,7 +1,8 @@
+public import Index
 internal import Storage
 public import Store
 
-public protocol Traversable: ~Copyable {
+public protocol __TreeProtocol: ~Copyable {
 
     associatedtype Element: ~Copyable
 
@@ -17,7 +18,7 @@ public protocol Traversable: ~Copyable {
 
     func _child(of position: __TreePosition, at address: Address) -> __TreePosition?
 
-    func _childCount(at handle: Store.Generational.Handle) -> Int
+    func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count
 
     func _forEachChild(
         at handle: Store.Generational.Handle,
@@ -40,5 +41,3 @@ extension __TreeProtocol where Self: ~Copyable {
 
     public typealias InsertPosition = __TreeInsertPosition<Address>
 }
-
-public typealias __TreeProtocol = Traversable

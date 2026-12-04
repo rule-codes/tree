@@ -1,1 +1,3 @@
-public enum __TreeNOrder {}
+#if Sequence
+    public enum __TreeNOrder {}
+#endif
