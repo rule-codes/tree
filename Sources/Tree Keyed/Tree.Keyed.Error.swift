@@ -24,7 +24,7 @@
                 return "child key '\(key)' is already occupied"
 
             case .cannotRemoveNonLeaf:
-                return "cannot remove non-leaf node; use removeSubtree instead"
+                return "cannot remove non-leaf node; use prune instead"
             }
         }
     }

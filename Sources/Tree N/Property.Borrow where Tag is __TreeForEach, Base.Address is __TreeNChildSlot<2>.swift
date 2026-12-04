@@ -7,7 +7,7 @@
     where Base: __TreeProtocol & ~Copyable, Tag == __TreeForEach, Base.Address == __TreeNChildSlot<2> {
 
         @inlinable
-        public func inOrder(_ body: (borrowing Base.Element) -> Void) {
+        public func `in`(_ body: (borrowing Base.Element) -> Void) {
             guard let root = base.value.root else { return }
             var pending = Stack<__TreePosition>()
             var current: __TreePosition? = root

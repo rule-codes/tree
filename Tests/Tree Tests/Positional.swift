@@ -8,54 +8,60 @@ import Storage
 import Store
 import Tree
 
-struct PositionalTreeNode<Element: ~Copyable, ChildLinks>: ~Copyable {
+enum Positional {}
 
-    var element: Element
+extension Positional {
+    struct Node<Element: ~Copyable, ChildLinks>: ~Copyable {
 
-    var links: ChildLinks
+        var element: Element
 
-    var parentHandle: Store::Store.Generational.Handle?
-    init(
-        element: consuming Element,
-        links: consuming ChildLinks,
-        parentHandle: Store::Store.Generational.Handle?
-    ) {
-        self.element = element
-        self.links = links
-        self.parentHandle = parentHandle
+        var links: ChildLinks
+
+        var parentHandle: Store::Store.Generational.Handle?
+        init(
+            element: consuming Element,
+            links: consuming ChildLinks,
+            parentHandle: Store::Store.Generational.Handle?
+        ) {
+            self.element = element
+            self.links = links
+            self.parentHandle = parentHandle
+        }
     }
 }
 
-extension PositionalTreeNode: Copyable where Element: Copyable, ChildLinks: Copyable {}
+extension Positional.Node: Copyable where Element: Copyable, ChildLinks: Copyable {}
 
-extension PositionalTreeNode: Sendable where Element: Sendable, ChildLinks: Sendable {}
+extension Positional.Node: Sendable where Element: Sendable, ChildLinks: Sendable {}
 
-struct PositionalTreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
-    typealias Slot = PositionalTreeNode<Element, ChildLinks>
-    var _column: Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>>.Shared
-    var rootHandle: Store::Store.Generational.Handle?
-    init() {
-        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
-        self.rootHandle = nil
-    }
-    init() where Element: Copyable, ChildLinks: Copyable {
-        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
-        self.rootHandle = nil
-    }
-    init(minimumCapacity: Index<Element>.Count) {
-        let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
-        self.rootHandle = nil
-    }
-    init(minimumCapacity: Index<Element>.Count)
-    where Element: Copyable, ChildLinks: Copyable {
-        let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-        self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
-        self.rootHandle = nil
+extension Positional {
+    struct Arena<Element: ~Copyable, ChildLinks>: ~Copyable {
+        typealias Slot = Positional.Node<Element, ChildLinks>
+        var _column: Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>>.Shared
+        var rootHandle: Store::Store.Generational.Handle?
+        init() {
+            self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
+            self.rootHandle = nil
+        }
+        init() where Element: Copyable, ChildLinks: Copyable {
+            self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
+            self.rootHandle = nil
+        }
+        init(minimumCapacity: Index<Element>.Count) {
+            let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
+            self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
+            self.rootHandle = nil
+        }
+        init(minimumCapacity: Index<Element>.Count)
+        where Element: Copyable, ChildLinks: Copyable {
+            let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
+            self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
+            self.rootHandle = nil
+        }
     }
 }
 
-extension PositionalTreeArena where Element: ~Copyable {
+extension Positional.Arena where Element: ~Copyable {
     var count: Index<Element>.Count {
         Index<Element>.Count(UInt(Int(bitPattern: _column.withColumn { $0.count })))
     }
@@ -86,7 +92,7 @@ extension PositionalTreeArena where Element: ~Copyable {
     mutating func removeNode(_ handle: Store::Store.Generational.Handle) -> Element {
         guard let node = _column.withUnique({ $0.remove(handle) }) else {
 
-            preconditionFailure("PositionalTreeArena: live handle failed to resolve on removal")
+            preconditionFailure("Positional.Arena: live handle failed to resolve on removal")
         }
         return node.element
     }
@@ -123,34 +129,36 @@ extension PositionalTreeArena where Element: ~Copyable {
     }
 }
 
-extension PositionalTreeArena: Copyable where Element: Copyable, ChildLinks: Copyable {}
+extension Positional.Arena: Copyable where Element: Copyable, ChildLinks: Copyable {}
 
-extension PositionalTreeArena: Sendable where Element: Sendable, ChildLinks: Sendable {}
+extension Positional.Arena: Sendable where Element: Sendable, ChildLinks: Sendable {}
 
-struct PositionalTreeStorage<Element: ~Copyable>: ~Copyable {
-    var _arena: PositionalTreeArena<Element, [Store::Store.Generational.Handle]>
-    init() { _arena = PositionalTreeArena<Element, [Store::Store.Generational.Handle]>() }
-    init(minimumCapacity: Index<Element>.Count) {
-        _arena = PositionalTreeArena<Element, [Store::Store.Generational.Handle]>(
-            minimumCapacity: minimumCapacity
-        )
-    }
-    init() where Element: Copyable {
-        _arena = PositionalTreeArena<Element, [Store::Store.Generational.Handle]>()
-    }
-    init(minimumCapacity: Index<Element>.Count) where Element: Copyable {
-        _arena = PositionalTreeArena<Element, [Store::Store.Generational.Handle]>(
-            minimumCapacity: minimumCapacity
-        )
+extension Positional {
+    struct Column<Element: ~Copyable>: ~Copyable {
+        var _arena: Positional.Arena<Element, [Store::Store.Generational.Handle]>
+        init() { _arena = Positional.Arena<Element, [Store::Store.Generational.Handle]>() }
+        init(minimumCapacity: Index<Element>.Count) {
+            _arena = Positional.Arena<Element, [Store::Store.Generational.Handle]>(
+                minimumCapacity: minimumCapacity
+            )
+        }
+        init() where Element: Copyable {
+            _arena = Positional.Arena<Element, [Store::Store.Generational.Handle]>()
+        }
+        init(minimumCapacity: Index<Element>.Count) where Element: Copyable {
+            _arena = Positional.Arena<Element, [Store::Store.Generational.Handle]>(
+                minimumCapacity: minimumCapacity
+            )
+        }
     }
 }
 
-extension PositionalTreeStorage where Element: ~Copyable {
+extension Positional.Column where Element: ~Copyable {
 
     typealias Address = Index<Self>
 }
 
-extension PositionalTreeStorage: __TreeStorage where Element: ~Copyable {
+extension Positional.Column: __TreeStorage where Element: ~Copyable {
     var _count: Index<Element>.Count { _arena.count }
     var _rootHandle: Store::Store.Generational.Handle? {
         get { _arena.rootHandle }
@@ -228,25 +236,25 @@ extension PositionalTreeStorage: __TreeStorage where Element: ~Copyable {
     }
 }
 
-extension PositionalTreeStorage: Copyable where Element: Copyable {}
+extension Positional.Column: Copyable where Element: Copyable {}
 
-extension PositionalTreeStorage: Sendable where Element: Sendable {}
+extension Positional.Column: Sendable where Element: Sendable {}
 
-typealias Tree<Element: ~Copyable> = __Tree<PositionalTreeStorage<Element>>
+typealias Tree<Element: ~Copyable> = __Tree<Positional.Column<Element>>
 
 extension __Tree where S: ~Copyable {
-    init<Element: ~Copyable>() where S == PositionalTreeStorage<Element> {
-        self.init(storage: PositionalTreeStorage<Element>())
+    init<Element: ~Copyable>() where S == Positional.Column<Element> {
+        self.init(storage: Positional.Column<Element>())
     }
     init<Element: ~Copyable>(minimumCapacity: Index::Index<Element>.Count)
-    where S == PositionalTreeStorage<Element> {
-        self.init(storage: PositionalTreeStorage<Element>(minimumCapacity: minimumCapacity))
+    where S == Positional.Column<Element> {
+        self.init(storage: Positional.Column<Element>(minimumCapacity: minimumCapacity))
     }
-    init<Element>() where S == PositionalTreeStorage<Element> {
-        self.init(storage: PositionalTreeStorage<Element>())
+    init<Element>() where S == Positional.Column<Element> {
+        self.init(storage: Positional.Column<Element>())
     }
     init<Element>(minimumCapacity: Index::Index<Element>.Count)
-    where S == PositionalTreeStorage<Element> {
-        self.init(storage: PositionalTreeStorage<Element>(minimumCapacity: minimumCapacity))
+    where S == Positional.Column<Element> {
+        self.init(storage: Positional.Column<Element>(minimumCapacity: minimumCapacity))
     }
 }

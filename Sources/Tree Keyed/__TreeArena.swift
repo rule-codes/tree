@@ -13,9 +13,6 @@
     struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
 
         @usableFromInline
-        typealias Slot = __TreeNode<Element, ChildLinks>
-
-        @usableFromInline
         var _column: Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>>.Shared
 
         @usableFromInline
@@ -47,14 +44,20 @@
             self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
             self.rootHandle = nil
         }
+    }
+
+    extension __TreeArena where Element: ~Copyable {
+
+        @usableFromInline
+        typealias Slot = __TreeNode<Element, ChildLinks>
 
         @inlinable
-        package var count: Index<Element>.Count {
+        var count: Index<Element>.Count {
             Index<Element>.Count(UInt(Int(bitPattern: _column.withColumn { $0.count })))
         }
 
         @inlinable
-        package func liveHandle(_ position: __TreePosition) -> Store.Generational.Handle? {
+        func liveHandle(_ position: __TreePosition) -> Store.Generational.Handle? {
             let slot = Int(bitPattern: position.index)
             guard
                 slot >= 0,
@@ -65,7 +68,7 @@
         }
 
         @inlinable
-        package mutating func insertNode(
+        mutating func insertNode(
             _ element: consuming Element,
             links: consuming ChildLinks,
             parent: Store.Generational.Handle?
@@ -82,7 +85,7 @@
         }
 
         @inlinable
-        package mutating func removeNode(_ handle: Store.Generational.Handle) -> Element {
+        mutating func removeNode(_ handle: Store.Generational.Handle) -> Element {
             guard let node = _column.withUnique({ $0.remove(handle) }) else {
                 preconditionFailure("__TreeArena: live handle failed to resolve on removal")
             }
@@ -90,18 +93,18 @@
         }
 
         @inlinable
-        package mutating func removeAll() {
+        mutating func removeAll() {
             _column.withUnique { $0.removeAll() }
             rootHandle = nil
         }
 
         @inlinable
-        package func parentHandle(of handle: Store.Generational.Handle) -> Store.Generational.Handle? {
+        func parentHandle(of handle: Store.Generational.Handle) -> Store.Generational.Handle? {
             _column.withColumn { $0[handle].parentHandle }
         }
 
         @inlinable
-        package func withElement<R: ~Copyable>(
+        func withElement<R: ~Copyable>(
             at handle: Store.Generational.Handle,
             _ body: (borrowing Element) -> R
         ) -> R {
@@ -109,7 +112,7 @@
         }
 
         @inlinable
-        package func withLinks<R: ~Copyable>(
+        func withLinks<R: ~Copyable>(
             at handle: Store.Generational.Handle,
             _ body: (borrowing ChildLinks) -> R
         ) -> R {
@@ -117,7 +120,7 @@
         }
 
         @inlinable
-        package mutating func withLinksMut<R: ~Copyable>(
+        mutating func withLinksMut<R: ~Copyable>(
             at handle: Store.Generational.Handle,
             _ body: (inout ChildLinks) -> R
         ) -> R {
@@ -125,7 +128,7 @@
         }
 
         @inlinable
-        package mutating func withElementMut<R: ~Copyable>(
+        mutating func withElementMut<R: ~Copyable>(
             at handle: Store.Generational.Handle,
             _ body: (inout Element) -> R
         ) -> R {

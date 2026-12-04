@@ -5,12 +5,12 @@
     @testable import Tree_N
 
     @Suite
-    struct `Tree.N<2>.Nested.Builder` {
+    struct `Tree.N<2>.Nested.Builder Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
     }
 
-    extension `Tree.N<2>.Nested.Builder` {
+    extension `Tree.N<2>.Nested.Builder Tests` {
         @Suite struct Sparse {}
 
         @Suite struct `Depth Coverage` {}
@@ -20,21 +20,21 @@
 
     private typealias BNode = __Tree<__TreeColumn.N<Int, 2>>.Nested.Node
 
-    extension `Tree.N<2>.Nested.Builder` {
+    extension `Tree.N<2>.Nested.Builder Tests` {
         fileprivate static func preOrder(_ tree: borrowing __Tree<__TreeColumn.N<Int, 2>>) -> [Int] {
             var result: [Int] = []
-            tree.forEach.preOrder { result.append($0) }
+            tree.forEach.pre { result.append($0) }
             return result
         }
 
         fileprivate static func inOrder(_ tree: borrowing __Tree<__TreeColumn.N<Int, 2>>) -> [Int] {
             var result: [Int] = []
-            tree.forEach.inOrder { result.append($0) }
+            tree.forEach.in { result.append($0) }
             return result
         }
     }
 
-    extension `Tree.N<2>.Nested.Builder`.Unit {
+    extension `Tree.N<2>.Nested.Builder Tests`.Unit {
 
         @Test
         func `Single leaf node`() {
@@ -42,7 +42,7 @@
                 BNode(42)
             }
             #expect(tree.count == 1)
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [42])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [42])
         }
 
         @Test
@@ -54,9 +54,9 @@
                 }
             }
 
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 2, 3])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 2, 3])
 
-            #expect(`Tree.N<2>.Nested.Builder`.inOrder(tree) == [2, 1, 3])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.inOrder(tree) == [2, 1, 3])
         }
 
         @Test
@@ -74,13 +74,13 @@
                 }
             }
 
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 2, 4, 5, 3, 6, 7])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 2, 4, 5, 3, 6, 7])
 
-            #expect(`Tree.N<2>.Nested.Builder`.inOrder(tree) == [4, 2, 5, 1, 6, 3, 7])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.inOrder(tree) == [4, 2, 5, 1, 6, 3, 7])
         }
     }
 
-    extension `Tree.N<2>.Nested.Builder`.Sparse {
+    extension `Tree.N<2>.Nested.Builder Tests`.Sparse {
 
         @Test
         func `Root with left child only`() {
@@ -90,7 +90,7 @@
                 }
             }
 
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 2])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 2])
         }
 
         @Test
@@ -106,7 +106,7 @@
                 }
             }
 
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 2, 4, 8, 3])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 2, 4, 8, 3])
         }
 
         @Test
@@ -120,11 +120,11 @@
                     }
                 }
             }
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 2, 3, 4])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 2, 3, 4])
         }
     }
 
-    extension `Tree.N<2>.Nested.Builder`.`Edge Case` {
+    extension `Tree.N<2>.Nested.Builder Tests`.`Edge Case` {
 
         @Test
         func `Conditional child include`() {
@@ -137,7 +137,7 @@
                     }
                 }
             }
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 2, 3])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 2, 3])
         }
 
         @Test
@@ -152,7 +152,7 @@
                 }
             }
 
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 2])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 2])
         }
 
         @Test
@@ -167,11 +167,11 @@
                     }
                 }
             }
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 10])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 10])
         }
     }
 
-    extension `Tree.N<2>.Nested.Builder`.`Depth Coverage` {
+    extension `Tree.N<2>.Nested.Builder Tests`.`Depth Coverage` {
 
         @Test
         func `Depth 4 tree`() {
@@ -187,7 +187,7 @@
                 }
             }
             #expect(tree.count == 5)
-            #expect(`Tree.N<2>.Nested.Builder`.preOrder(tree) == [1, 2, 3, 4, 5])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 2, 3, 4, 5])
         }
 
         @Test
@@ -205,11 +205,11 @@
                 }
             }
 
-            #expect(`Tree.N<2>.Nested.Builder`.inOrder(tree) == [1, 2, 3, 4, 5, 6, 7])
+            #expect(`Tree.N<2>.Nested.Builder Tests`.inOrder(tree) == [1, 2, 3, 4, 5, 6, 7])
         }
     }
 
-    extension `Tree.N<2>.Nested.Builder`.`Static Methods` {
+    extension `Tree.N<2>.Nested.Builder Tests`.`Static Methods` {
 
         @Test
         func `buildExpression single Node`() {

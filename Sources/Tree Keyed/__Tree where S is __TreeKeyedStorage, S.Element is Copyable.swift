@@ -153,7 +153,7 @@
     extension __Tree where S: __TreeKeyedStorage, S.Element: Copyable {
 
         @inlinable
-        public func mapValues<U>(_ transform: (Value) -> U) -> __Tree<__TreeColumn.Keyed<U, Key>> {
+        public func map<U>(_ transform: (Value) -> U) -> __Tree<__TreeColumn.Keyed<U, Key>> {
             var result = __Tree<__TreeColumn.Keyed<U, Key>>()
             guard let rootHandle = _rootHandle else { return result }
 
@@ -186,34 +186,34 @@
         }
 
         @inlinable
-        public func mapValues<U, E>(
+        public func map<U, E>(
             _ transform: ([Key], Value) throws(E) -> U
         ) throws(E) -> __Tree<__TreeColumn.Keyed<U, Key>> {
-            try compactMapValues { path, value throws(E) -> U? in
+            try compactMap { path, value throws(E) -> U? in
                 try transform(path, value)
             }
         }
 
         @inlinable
-        public func mapValues<U, E>(
+        public func map<U, E>(
             _ transform: ([Key], Value) throws(E) -> (U, recursivelyApply: Bool)
         ) throws(E) -> __Tree<__TreeColumn.Keyed<U, Key>> {
-            try compactMapValues { path, value throws(E) in
+            try compactMap { path, value throws(E) in
                 try transform(path, value) as (U, recursivelyApply: Bool)?
             }
         }
 
         @inlinable
-        public func compactMapValues<U, E>(
+        public func compactMap<U, E>(
             _ transform: ([Key], Value) throws(E) -> U?
         ) throws(E) -> __Tree<__TreeColumn.Keyed<U, Key>> {
-            try compactMapValues { path, value throws(E) in
+            try compactMap { path, value throws(E) in
                 try transform(path, value).map { ($0, recursivelyApply: false) }
             }
         }
 
         @inlinable
-        public func compactMapValues<U, E>(
+        public func compactMap<U, E>(
             _ transform: ([Key], Value) throws(E) -> (U, recursivelyApply: Bool)?
         ) throws(E) -> __Tree<__TreeColumn.Keyed<U, Key>> {
             var result = __Tree<__TreeColumn.Keyed<U, Key>>()
@@ -273,7 +273,7 @@
         }
 
         @inlinable
-        public func compactMapValues<U>(_ transform: (Value) -> U?) -> __Tree<__TreeColumn.Keyed<U, Key>> {
+        public func compactMap<U>(_ transform: (Value) -> U?) -> __Tree<__TreeColumn.Keyed<U, Key>> {
             var result = __Tree<__TreeColumn.Keyed<U, Key>>()
             guard let rootHandle = _rootHandle else { return result }
 
@@ -305,34 +305,34 @@
     extension __Tree where S: __TreeKeyedStorage, S.Element: Copyable {
 
         @inlinable
-        public func mapValues<U, E>(
+        public func map<U, E>(
             _ transform: ([Key], Value) async throws(E) -> U
         ) async throws(E) -> __Tree<__TreeColumn.Keyed<U, Key>> {
-            try await compactMapValues { path, value async throws(E) -> U? in
+            try await compactMap { path, value async throws(E) -> U? in
                 try await transform(path, value)
             }
         }
 
         @inlinable
-        public func mapValues<U, E>(
+        public func map<U, E>(
             _ transform: ([Key], Value) async throws(E) -> (U, recursivelyApply: Bool)
         ) async throws(E) -> __Tree<__TreeColumn.Keyed<U, Key>> {
-            try await compactMapValues { path, value async throws(E) in
+            try await compactMap { path, value async throws(E) in
                 try await transform(path, value) as (U, recursivelyApply: Bool)?
             }
         }
 
         @inlinable
-        public func compactMapValues<U, E>(
+        public func compactMap<U, E>(
             _ transform: ([Key], Value) async throws(E) -> U?
         ) async throws(E) -> __Tree<__TreeColumn.Keyed<U, Key>> {
-            try await compactMapValues { path, value async throws(E) in
+            try await compactMap { path, value async throws(E) in
                 try await transform(path, value).map { ($0, recursivelyApply: false) }
             }
         }
 
         @inlinable
-        public func compactMapValues<U, E>(
+        public func compactMap<U, E>(
             _ transform: ([Key], Value) async throws(E) -> (U, recursivelyApply: Bool)?
         ) async throws(E) -> __Tree<__TreeColumn.Keyed<U, Key>> {
             var result = __Tree<__TreeColumn.Keyed<U, Key>>()
@@ -402,7 +402,7 @@
 
                 if let root = self.root {
                     do throws(__TreeError) {
-                        try removeSubtree(at: root)
+                        try prune(at: root)
                     } catch {
 
                     }
@@ -427,7 +427,7 @@
             for (parentHandle, key) in toPrune.reversed() {
                 guard let childHandle = _childHandle(of: parentHandle, key: key) else { continue }
                 do throws(__TreeError) {
-                    try removeSubtree(at: _position(of: childHandle))
+                    try prune(at: _position(of: childHandle))
                 } catch {
 
                 }
@@ -539,16 +539,8 @@
 
     extension __Tree where S: __TreeKeyedStorage, S.Element: Copyable {
 
-        public var preOrder: __TreeKeyedOrder.Pre.Sequence<S> {
-            __TreeKeyedOrder.Pre.Sequence<S>(tree: self)
-        }
-
-        public var postOrder: __TreeKeyedOrder.Post.Sequence<S> {
-            __TreeKeyedOrder.Post.Sequence<S>(tree: self)
-        }
-
-        public var levelOrder: __TreeKeyedOrder.Level.Sequence<S> {
-            __TreeKeyedOrder.Level.Sequence<S>(tree: self)
+        public var order: __TreeKeyedOrder.Traversal<S> {
+            __TreeKeyedOrder.Traversal<S>(tree: self)
         }
     }
 
@@ -584,7 +576,7 @@
 
     extension __Tree where S: __TreeKeyedStorage, S.Element: Copyable {
         @inlinable
-        public var rootValue: Value? {
+        public var value: Value? {
             get {
                 guard let rootHandle = _rootHandle else { return nil }
                 return _value(of: rootHandle)

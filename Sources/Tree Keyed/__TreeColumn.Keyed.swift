@@ -11,10 +11,6 @@
 
         public struct Keyed<Element: ~Copyable, Key: Swift::Hashable>: ~Copyable {
 
-            public typealias Address = Key
-
-            public typealias Error = __TreeKeyedError<Key>
-
             @usableFromInline
             var _arena: __TreeArena<Element, __TreeKeyedLinks<Key>>
 
@@ -36,6 +32,13 @@
                 _arena = __TreeArena<Element, __TreeKeyedLinks<Key>>(minimumCapacity: minimumCapacity)
             }
         }
+    }
+
+    extension __TreeColumn.Keyed where Element: ~Copyable {
+
+        public typealias Address = Key
+
+        public typealias Error = __TreeKeyedError<Key>
     }
 
     extension __TreeColumn.Keyed: __TreeStorage where Element: ~Copyable {

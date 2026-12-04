@@ -1,5 +1,5 @@
 #if Sequence
-    internal import Storage
+    import Storage
     public import Store
     public import Tree
 
@@ -36,14 +36,6 @@
             at address: S.Address
         ) -> Store.Generational.Handle? {
             _storage._childHandle(at: handle, address: address)
-        }
-    }
-
-    extension __Tree where S: __TreeNStorage, S.Element: Copyable {
-
-        @inlinable
-        package func _value(of handle: Store.Generational.Handle) -> S.Element {
-            _storage._withElement(at: handle) { $0 }
         }
     }
 #endif

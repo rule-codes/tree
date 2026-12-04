@@ -8,6 +8,8 @@ public protocol __TreeProtocol: ~Copyable {
 
     associatedtype Address
 
+    associatedtype Error: Swift::Error
+
     var isEmpty: Bool { get }
 
     var root: __TreePosition? { get }

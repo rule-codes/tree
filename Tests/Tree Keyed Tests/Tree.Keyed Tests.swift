@@ -72,7 +72,7 @@
             _ = try tree.insert(3, at: .child(of: child, key: "c"))
 
             #expect(tree.count == 4)
-            try tree.removeSubtree(at: child)
+            try tree.prune(at: child)
             #expect(tree.count == 1)
             #expect(tree.child.at("a", of: root) == nil)
         }
@@ -196,10 +196,10 @@
             let b = try tree.insert(2, at: .child(of: a, key: "b"))
             let c = try tree.insert(3, at: .child(of: b, key: "c"))
 
-            #expect(tree.keyPath(to: root) == [])
-            #expect(tree.keyPath(to: a) == ["a"])
-            #expect(tree.keyPath(to: b) == ["a", "b"])
-            #expect(tree.keyPath(to: c) == ["a", "b", "c"])
+            #expect(tree.path(to: root) == [])
+            #expect(tree.path(to: a) == ["a"])
+            #expect(tree.path(to: b) == ["a", "b"])
+            #expect(tree.path(to: c) == ["a", "b", "c"])
         }
 
         @Test
@@ -267,7 +267,7 @@
         func `forEachPreOrder visits nodes depth-first root-first`() throws {
             let tree = try makeTestTree()
             var result: [Int] = []
-            tree.forEach.preOrder { value in
+            tree.forEach.pre { value in
                 result.append(value)
             }
             #expect(result == [0, 1, 3, 4, 2])
@@ -277,7 +277,7 @@
         func `forEachPostOrder visits nodes depth-first children-first`() throws {
             let tree = try makeTestTree()
             var result: [Int] = []
-            tree.forEach.postOrder { value in
+            tree.forEach.post { value in
                 result.append(value)
             }
             #expect(result == [3, 4, 1, 2, 0])
@@ -287,7 +287,7 @@
         func `forEachLevelOrder visits nodes breadth-first`() throws {
             let tree = try makeTestTree()
             var result: [Int] = []
-            tree.forEach.levelOrder { value in
+            tree.forEach.level { value in
                 result.append(value)
             }
             #expect(result == [0, 1, 2, 3, 4])
@@ -296,55 +296,55 @@
         @Test
         func `preOrder sequence produces depth-first root-first values`() throws {
             let tree = try makeTestTree()
-            let result = tree.preOrder.collect()
+            let result = tree.order.pre.collect()
             #expect(result == [0, 1, 3, 4, 2])
         }
 
         @Test
         func `postOrder sequence produces depth-first children-first values`() throws {
             let tree = try makeTestTree()
-            let result = tree.postOrder.collect()
+            let result = tree.order.post.collect()
             #expect(result == [3, 4, 1, 2, 0])
         }
 
         @Test
         func `levelOrder sequence produces breadth-first values`() throws {
             let tree = try makeTestTree()
-            let result = tree.levelOrder.collect()
+            let result = tree.order.level.collect()
             #expect(result == [0, 1, 2, 3, 4])
         }
 
         @Test
-        func `mapValues transforms all values preserving structure`() throws {
+        func `map transforms all values preserving structure`() throws {
             var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
             let root = try tree.insert(1, at: KeyedInsertPosition.root)
             _ = try tree.insert(2, at: .child(of: root, key: "a"))
             _ = try tree.insert(3, at: .child(of: root, key: "b"))
 
-            let doubled = tree.mapValues { $0 * 2 }
-            #expect(doubled.preOrder.collect() == [2, 4, 6])
+            let doubled = tree.map { $0 * 2 }
+            #expect(doubled.order.pre.collect() == [2, 4, 6])
         }
 
         @Test
-        func `mapValues preserves key path structure`() throws {
+        func `map preserves key path structure`() throws {
             var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
             let root = try tree.insert(0, at: KeyedInsertPosition.root)
             let a = try tree.insert(1, at: .child(of: root, key: "a"))
             _ = try tree.insert(2, at: .child(of: a, key: "b"))
 
-            let mapped = tree.mapValues { String($0) }
+            let mapped = tree.map { String($0) }
             #expect(mapped.value(at: ["a", "b"]) == "2")
             #expect(mapped.value(at: ["a"]) == "1")
         }
 
         @Test
-        func `mapValues with key path includes path in transform`() throws {
+        func `map with key path includes path in transform`() throws {
             var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
             let root = try tree.insert(0, at: KeyedInsertPosition.root)
             let a = try tree.insert(1, at: .child(of: root, key: "a"))
             _ = try tree.insert(2, at: .child(of: a, key: "b"))
 
-            let mapped = tree.mapValues { (path: [String], value: Int) -> String in
+            let mapped = tree.map { (path: [String], value: Int) -> String in
                 "\(path.joined(separator: "/")):\(value)"
             }
             #expect(mapped.value(at: [] as [String]) == ":0")
@@ -477,28 +477,28 @@
         func `empty tree traversal produces no values`() {
             let tree = __Tree<__TreeColumn.Keyed<Int, String>>()
             var count = 0
-            tree.forEach.preOrder { _ in count += 1 }
+            tree.forEach.pre { _ in count += 1 }
             #expect(count == 0)
-            #expect(tree.preOrder.collect().isEmpty)
+            #expect(tree.order.pre.collect().isEmpty)
         }
 
         @Test
         func `single node traversal produces one value for all orders`() throws {
             var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
             _ = try tree.insert(42, at: KeyedInsertPosition.root)
-            #expect(tree.preOrder.collect() == [42])
-            #expect(tree.postOrder.collect() == [42])
-            #expect(tree.levelOrder.collect() == [42])
+            #expect(tree.order.pre.collect() == [42])
+            #expect(tree.order.post.collect() == [42])
+            #expect(tree.order.level.collect() == [42])
         }
 
         @Test
-        func `compactMapValues drops entire tree when root is filtered`() throws {
+        func `compactMap drops entire tree when root is filtered`() throws {
             var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
             let root = try tree.insert(1, at: KeyedInsertPosition.root)
             _ = try tree.insert(2, at: .child(of: root, key: "a"))
             _ = try tree.insert(3, at: .child(of: root, key: "b"))
 
-            let filtered = tree.compactMapValues { $0 % 2 == 0 ? $0 : nil }
+            let filtered = tree.compactMap { $0 % 2 == 0 ? $0 : nil }
             #expect(filtered.isEmpty)
         }
     }
@@ -535,7 +535,7 @@
             #expect(zipped.count == 3)
 
             var values: [(Int, String)] = []
-            zipped.forEach.preOrder { pair in
+            zipped.forEach.pre { pair in
                 values.append(pair)
             }
             #expect(values.count == 3)
@@ -605,14 +605,14 @@
         }
 
         @Test
-        func `compactMapValues keeps surviving branches with transformed values`() throws {
+        func `compactMap keeps surviving branches with transformed values`() throws {
             var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
             let root = try tree.insert(0, at: KeyedInsertPosition.root)
             _ = try tree.insert(1, at: .child(of: root, key: "a"))
             _ = try tree.insert(2, at: .child(of: root, key: "b"))
 
-            let filtered = tree.compactMapValues { $0 != 1 ? $0 * 10 : nil }
-            #expect(filtered.preOrder.collect() == [0, 20])
+            let filtered = tree.compactMap { $0 != 1 ? $0 * 10 : nil }
+            #expect(filtered.order.pre.collect() == [0, 20])
         }
     }
 
@@ -660,10 +660,10 @@
         }
 
         @Test
-        func `mapValues with recursivelyApply broadcasts value to all descendants`() throws {
+        func `map with recursivelyApply broadcasts value to all descendants`() throws {
             let tree = try makeGraphParityTree()
 
-            let result = tree.mapValues {
+            let result = tree.map {
                 (path: [String], value: Int) -> (Int, recursivelyApply: Bool) in
                 if path == ["a"] {
                     return (-1, recursivelyApply: true)
@@ -680,12 +680,12 @@
         }
 
         @Test
-        func `mapValues with key path and typed throws transforms values`() throws {
+        func `map with key path and typed throws transforms values`() throws {
             let tree = try makeGraphParityTree()
 
             struct MapError: Swift::Error {}
 
-            let result = try tree.mapValues { (path: [String], value: Int) throws(MapError) -> String in
+            let result = try tree.map { (path: [String], value: Int) throws(MapError) -> String in
                 "\(path.joined(separator: "/")):\(value)"
             }
 
@@ -696,10 +696,10 @@
         }
 
         @Test
-        func `compactMapValues with key path filters nodes and preserves structure`() throws {
+        func `compactMap with key path filters nodes and preserves structure`() throws {
             let tree = try makeGraphParityTree()
 
-            let result = tree.compactMapValues { (_: [String], value: Int) -> Int? in
+            let result = tree.compactMap { (_: [String], value: Int) -> Int? in
                 value >= 10 ? value : nil
             }
 
@@ -707,10 +707,10 @@
         }
 
         @Test
-        func `compactMapValues with recursivelyApply broadcasts and filters`() throws {
+        func `compactMap with recursivelyApply broadcasts and filters`() throws {
             let tree = try makeGraphParityTree()
 
-            let result = tree.compactMapValues {
+            let result = tree.compactMap {
                 (path: [String], value: Int) -> (Int, recursivelyApply: Bool)? in
                 if path == ["b"] { return nil }
                 if path == ["a"] { return (99, recursivelyApply: true) }
@@ -745,10 +745,10 @@
         }
 
         @Test
-        func `mapValues recursivelyApply on root broadcasts to entire tree`() throws {
+        func `map recursivelyApply on root broadcasts to entire tree`() throws {
             let tree = try makeGraphParityTree()
 
-            let result = tree.mapValues { (path: [String], _: Int) -> (Int, recursivelyApply: Bool) in
+            let result = tree.map { (path: [String], _: Int) -> (Int, recursivelyApply: Bool) in
                 if path.isEmpty { return (-1, recursivelyApply: true) }
                 return (0, recursivelyApply: false)
             }
@@ -762,10 +762,10 @@
         }
 
         @Test
-        func `compactMapValues with key path returns empty tree when root is filtered out`() throws {
+        func `compactMap with key path returns empty tree when root is filtered out`() throws {
             let tree = try makeGraphParityTree()
 
-            let result = tree.compactMapValues { (_: [String], _: Int) -> Int? in
+            let result = tree.compactMap { (_: [String], _: Int) -> Int? in
                 nil
             }
 
@@ -810,10 +810,10 @@
         }
 
         @Test
-        func `mapValues async with recursivelyApply matches sync behavior`() async throws {
+        func `map async with recursivelyApply matches sync behavior`() async throws {
             let tree = try makeGraphParityTree()
 
-            let result = await tree.mapValues {
+            let result = await tree.map {
                 (path: [String], value: Int) async -> (Int, recursivelyApply: Bool) in
                 if path == ["a"] {
                     return (-1, recursivelyApply: true)
@@ -838,30 +838,30 @@
             #expect(!tree.isEmpty)
             #expect(tree.count == 1)
             #expect(tree.root != nil)
-            #expect(tree.rootValue == 42)
+            #expect(tree.value == 42)
         }
 
         @Test
         func `rootValue returns root value and nil for empty tree`() throws {
             let empty = __Tree<__TreeColumn.Keyed<Int, String>>()
-            #expect(empty.rootValue == nil)
+            #expect(empty.value == nil)
 
             let tree = __Tree<__TreeColumn.Keyed<Int, String>>(rootValue: 99)
-            #expect(tree.rootValue == 99)
+            #expect(tree.value == 99)
         }
 
         @Test
         func `rootValue setter updates existing root`() {
             var tree = __Tree<__TreeColumn.Keyed<Int, String>>(rootValue: 1)
-            tree.rootValue = 2
-            #expect(tree.rootValue == 2)
+            tree.value = 2
+            #expect(tree.value == 2)
         }
 
         @Test
         func `rootValue setter creates root when tree is empty`() {
             var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
-            tree.rootValue = 42
-            #expect(tree.rootValue == 42)
+            tree.value = 42
+            #expect(tree.value == 42)
             #expect(tree.count == 1)
         }
 
@@ -903,7 +903,7 @@
 
             let sub = tree.subtree(at: ["a"])
             #expect(sub != nil)
-            #expect(sub!.rootValue == 1)
+            #expect(sub!.value == 1)
             #expect(sub!.count == 3)
             #expect(sub!.value(at: ["x"]) == 10)
             #expect(sub!.value(at: ["y"]) == 11)
@@ -925,7 +925,7 @@
             #expect(tree.isEmpty)
 
             tree[[] as [String]] = 42
-            #expect(tree.rootValue == 42)
+            #expect(tree.value == 42)
             #expect(tree.count == 1)
         }
 
@@ -933,7 +933,7 @@
         func `sparse insert at empty key path updates existing root`() throws {
             var tree = __Tree<__TreeColumn.Keyed<Int?, String>>(rootValue: 1)
             let pos = try tree.insert(Optional(99), at: [] as [String])
-            #expect(tree.rootValue == 99)
+            #expect(tree.value == 99)
             #expect(pos == tree.root)
         }
 
@@ -989,13 +989,13 @@
             var tree = try makeGraphParityTree()
 
             let sub = tree.subtree(at: ["a"])!
-            #expect(sub.rootValue == 1)
+            #expect(sub.value == 1)
             #expect(sub.value(at: ["x"]) == 10)
 
             try tree.update(999, at: ["a"])
             try tree.update(888, at: ["a", "x"])
 
-            #expect(sub.rootValue == 1)
+            #expect(sub.value == 1)
             #expect(sub.value(at: ["x"]) == 10)
 
             #expect(tree.value(at: ["a"]) == 999)

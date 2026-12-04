@@ -25,7 +25,7 @@ extension `Tree Tests` {
         var tree = Tree<Int>()
         var position = try tree.insert(0, at: .root)
 
-        for value in 1...4 {
+        try (1...4).forEach { value in
             position = try tree.insert(value, at: .child(of: position, at: 0))
         }
         return tree
@@ -42,21 +42,21 @@ extension `Tree Tests` {
         return tree
     }
 
-    fileprivate static func preOrder(_ tree: borrowing Tree<Int>) -> [Int] {
+    fileprivate static func pre(_ tree: borrowing Tree<Int>) -> [Int] {
         var result: [Int] = []
-        tree.forEach.preOrder { result.append($0) }
+        tree.forEach.pre { result.append($0) }
         return result
     }
 
-    fileprivate static func postOrder(_ tree: borrowing Tree<Int>) -> [Int] {
+    fileprivate static func post(_ tree: borrowing Tree<Int>) -> [Int] {
         var result: [Int] = []
-        tree.forEach.postOrder { result.append($0) }
+        tree.forEach.post { result.append($0) }
         return result
     }
 
-    fileprivate static func levelOrder(_ tree: borrowing Tree<Int>) -> [Int] {
+    fileprivate static func level(_ tree: borrowing Tree<Int>) -> [Int] {
         var result: [Int] = []
-        tree.forEach.levelOrder { result.append($0) }
+        tree.forEach.level { result.append($0) }
         return result
     }
 }
@@ -65,41 +65,41 @@ extension `Tree Tests`.Unit {
     @Test
     func `pre / post / level order on the nested fixture`() throws {
         let tree = try `Tree Tests`.makeNested()
-        #expect(`Tree Tests`.preOrder(tree) == [0, 1, 3, 4, 2])
-        #expect(`Tree Tests`.postOrder(tree) == [3, 4, 1, 2, 0])
-        #expect(`Tree Tests`.levelOrder(tree) == [0, 1, 2, 3, 4])
+        #expect(`Tree Tests`.pre(tree) == [0, 1, 3, 4, 2])
+        #expect(`Tree Tests`.post(tree) == [3, 4, 1, 2, 0])
+        #expect(`Tree Tests`.level(tree) == [0, 1, 2, 3, 4])
     }
 
     @Test
     func `post-order visits every node across shapes`() throws {
-        #expect(`Tree Tests`.postOrder(try `Tree Tests`.makeNested()) == [3, 4, 1, 2, 0])
-        #expect(`Tree Tests`.postOrder(try `Tree Tests`.makeChain()) == [4, 3, 2, 1, 0])
-        #expect(`Tree Tests`.postOrder(try `Tree Tests`.makeWide()) == [1, 2, 3, 4, 5, 0])
+        #expect(`Tree Tests`.post(try `Tree Tests`.makeNested()) == [3, 4, 1, 2, 0])
+        #expect(`Tree Tests`.post(try `Tree Tests`.makeChain()) == [4, 3, 2, 1, 0])
+        #expect(`Tree Tests`.post(try `Tree Tests`.makeWide()) == [1, 2, 3, 4, 5, 0])
     }
 }
 
 extension `Tree Tests`.Unit {
     @Test
-    func `removeSubtree at root frees every slot`() throws {
+    func `prune at root frees every slot`() throws {
         var tree = try `Tree Tests`.makeNested()
         #expect(tree.count == 5)
         let root = try #require(tree.root)
-        try tree.removeSubtree(at: root)
+        try tree.prune(at: root)
         #expect(tree.isEmpty)
         #expect(tree.count == 0)
         #expect(tree.root == nil)
     }
 
     @Test
-    func `removeSubtree of an interior node frees exactly that subtree`() throws {
+    func `prune of an interior node frees exactly that subtree`() throws {
         var tree = try `Tree Tests`.makeNested()
         let root = try #require(tree.root)
         let leftChild = tree.child.leftmost(of: root)
         let left = try #require(leftChild)
-        try tree.removeSubtree(at: left)
+        try tree.prune(at: left)
         #expect(tree.count == 2)
-        #expect(`Tree Tests`.preOrder(tree) == [0, 2])
-        #expect(`Tree Tests`.postOrder(tree) == [2, 0])
+        #expect(`Tree Tests`.pre(tree) == [0, 2])
+        #expect(`Tree Tests`.post(tree) == [2, 0])
     }
 }
 
@@ -136,7 +136,7 @@ extension `Tree Tests`.Unit {
         var positions: [Tree<Int>.Position] = []
         positions.append(try tree.insert(0, at: .root))
 
-        for value in 1...1000 {
+        try (1...1000).forEach { value in
             positions.append(try tree.insert(value, at: .child(of: positions[value - 1], at: 0)))
         }
         #expect(tree.count == 1001)
@@ -153,11 +153,11 @@ extension `Tree Tests`.Unit {
         let original = try `Tree Tests`.makeNested()
         var copy = original
         let copyRoot = try #require(copy.root)
-        try copy.removeSubtree(at: copyRoot)
+        try copy.prune(at: copyRoot)
         #expect(copy.isEmpty)
 
         #expect(original.count == 5)
-        #expect(`Tree Tests`.postOrder(original) == [3, 4, 1, 2, 0])
+        #expect(`Tree Tests`.post(original) == [3, 4, 1, 2, 0])
     }
 }
 
@@ -180,19 +180,19 @@ extension `Tree Tests`.`Edge Case` {
     @Test
     func `empty and single-node traversals`() throws {
         let empty = Tree<Int>()
-        #expect(`Tree Tests`.postOrder(empty) == [])
+        #expect(`Tree Tests`.post(empty) == [])
 
         var single = Tree<Int>()
         _ = try single.insert(42, at: .root)
-        #expect(`Tree Tests`.preOrder(single) == [42])
-        #expect(`Tree Tests`.postOrder(single) == [42])
+        #expect(`Tree Tests`.pre(single) == [42])
+        #expect(`Tree Tests`.post(single) == [42])
     }
 
     @Test
-    func `removeSubtree on a single-node tree empties it`() throws {
+    func `prune on a single-node tree empties it`() throws {
         var tree = Tree<Int>()
         let root = try tree.insert(42, at: .root)
-        try tree.removeSubtree(at: root)
+        try tree.prune(at: root)
         #expect(tree.isEmpty)
         #expect(tree.count == 0)
     }

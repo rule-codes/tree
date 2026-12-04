@@ -107,7 +107,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
 
     @inlinable
     @discardableResult
-    public mutating func withElementMut<R: ~Copyable>(
+    public mutating func modify<R: ~Copyable>(
         at position: __TreePosition,
         _ body: (inout S.Element) -> R
     ) -> R? {
@@ -168,7 +168,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     }
 
     @inlinable
-    public mutating func removeSubtree(at position: __TreePosition) throws(Position.Error) {
+    public mutating func prune(at position: __TreePosition) throws(Position.Error) {
         let handle = try _decode(position)
         if let parentHandle = storage._parentHandle(of: handle) {
             storage._unlinkChild(handle, from: parentHandle)
@@ -235,5 +235,3 @@ extension __Tree where S: __TreeStorage & ~Copyable, S.Element: Copyable {
         peek(at: position) { $0 }
     }
 }
-
-extension __Tree: __TreeProtocol where S: __TreeStorage & ~Copyable {}

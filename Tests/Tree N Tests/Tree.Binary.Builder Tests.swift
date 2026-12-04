@@ -5,25 +5,25 @@
     @testable import Tree_N
 
     @Suite
-    struct `Tree.Binary.Builder` {
+    struct `Tree.Binary.Builder Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
     }
 
-    extension `Tree.Binary.Builder` {
+    extension `Tree.Binary.Builder Tests` {
         @Suite struct `Level Order` {}
 
         @Suite struct `Static Methods` {}
     }
 
-    extension `Tree.Binary.Builder` {
+    extension `Tree.Binary.Builder Tests` {
 
         fileprivate static func inOrder(
             _ tree: borrowing __Tree<__TreeColumn.N<Int, 2>>
         ) -> [Int] {
             var result: [Int] = []
-            tree.forEach.inOrder { result.append($0) }
+            tree.forEach.in { result.append($0) }
             return result
         }
 
@@ -31,12 +31,12 @@
             _ tree: borrowing __Tree<__TreeColumn.N<Int, 2>>
         ) -> [Int] {
             var result: [Int] = []
-            tree.forEach.preOrder { result.append($0) }
+            tree.forEach.pre { result.append($0) }
             return result
         }
     }
 
-    extension `Tree.Binary.Builder`.`Level Order` {
+    extension `Tree.Binary.Builder Tests`.`Level Order` {
 
         @Test
         func `Single element makes root`() {
@@ -52,9 +52,9 @@
                 3
             }
 
-            #expect(`Tree.Binary.Builder`.inOrder(tree) == [2, 1, 3])
+            #expect(`Tree.Binary.Builder Tests`.inOrder(tree) == [2, 1, 3])
 
-            #expect(`Tree.Binary.Builder`.preOrder(tree) == [1, 2, 3])
+            #expect(`Tree.Binary.Builder Tests`.preOrder(tree) == [1, 2, 3])
         }
 
         @Test
@@ -70,13 +70,13 @@
                 7
             }
 
-            #expect(`Tree.Binary.Builder`.inOrder(tree) == [4, 2, 5, 1, 6, 3, 7])
+            #expect(`Tree.Binary.Builder Tests`.inOrder(tree) == [4, 2, 5, 1, 6, 3, 7])
 
-            #expect(`Tree.Binary.Builder`.preOrder(tree) == [1, 2, 4, 5, 3, 6, 7])
+            #expect(`Tree.Binary.Builder Tests`.preOrder(tree) == [1, 2, 4, 5, 3, 6, 7])
         }
     }
 
-    extension `Tree.Binary.Builder`.Unit {
+    extension `Tree.Binary.Builder Tests`.Unit {
 
         @Test
         func `Empty block produces empty tree`() {
@@ -106,11 +106,11 @@
             }
             #expect(tree.count == 2)
 
-            #expect(`Tree.Binary.Builder`.preOrder(tree) == [10, 20])
+            #expect(`Tree.Binary.Builder Tests`.preOrder(tree) == [10, 20])
         }
     }
 
-    extension `Tree.Binary.Builder`.Unit {
+    extension `Tree.Binary.Builder Tests`.Unit {
 
         @Test
         func `Conditional include adds to layout`() {
@@ -140,24 +140,28 @@
 
         @Test
         func `For loop builds wide tree`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+            @__Tree<__TreeColumn.N<Int, 2>>.Builder
+            func elements() -> [Int] {
                 for i in 1...7 {
                     i
                 }
             }
+            let tree = __Tree<__TreeColumn.N<Int, 2>>(elements)
             #expect(tree.count == 7)
         }
     }
 
-    extension `Tree.Binary.Builder`.`Edge Case` {
+    extension `Tree.Binary.Builder Tests`.`Edge Case` {
 
         @Test
         func `Many elements`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+            @__Tree<__TreeColumn.N<Int, 2>>.Builder
+            func elements() -> [Int] {
                 for i in 0..<31 {
                     i
                 }
             }
+            let tree = __Tree<__TreeColumn.N<Int, 2>>(elements)
             #expect(tree.count == 31)
         }
 
@@ -175,7 +179,7 @@
         }
     }
 
-    extension `Tree.Binary.Builder`.Integration {
+    extension `Tree.Binary.Builder Tests`.Integration {
 
         @Test
         func `Builder result accepts further inserts via imperative API`() throws {
@@ -192,7 +196,7 @@
         }
     }
 
-    extension `Tree.Binary.Builder`.`Static Methods` {
+    extension `Tree.Binary.Builder Tests`.`Static Methods` {
 
         @Test
         func `buildExpression single element`() {

@@ -121,7 +121,7 @@
 
                 #expect(tree.count == 5)
 
-                try tree.removeSubtree(at: left)
+                try tree.prune(at: left)
                 #expect(tree.count == 2)
                 #expect(tree.left(of: root) == nil)
             }
@@ -149,7 +149,7 @@
                 _ = try tree.insert(5, at: .right(of: left))
 
                 var result = [Int]()
-                tree.forEach.preOrder { result.append($0) }
+                tree.forEach.pre { result.append($0) }
                 expectEqual(result, 1, 2, 4, 5, 3)
             }
 
@@ -163,7 +163,7 @@
                 _ = try tree.insert(5, at: .right(of: left))
 
                 var result = [Int]()
-                tree.forEach.inOrder { result.append($0) }
+                tree.forEach.in { result.append($0) }
                 expectEqual(result, 4, 2, 5, 1, 3)
             }
 
@@ -177,7 +177,7 @@
                 _ = try tree.insert(5, at: .right(of: left))
 
                 var result = [Int]()
-                tree.forEach.postOrder { result.append($0) }
+                tree.forEach.post { result.append($0) }
                 expectEqual(result, 4, 5, 2, 3, 1)
             }
 
@@ -191,7 +191,7 @@
                 _ = try tree.insert(5, at: .right(of: left))
 
                 var result = [Int]()
-                tree.forEach.levelOrder { result.append($0) }
+                tree.forEach.level { result.append($0) }
                 expectEqual(result, 1, 2, 3, 4, 5)
             }
 
@@ -204,10 +204,10 @@
                 _ = try tree.insert(4, at: .left(of: left))
                 _ = try tree.insert(5, at: .right(of: left))
 
-                expectEqual(tree.preOrder.collect(), 1, 2, 4, 5, 3)
-                expectEqual(tree.inOrder.collect(), 4, 2, 5, 1, 3)
-                expectEqual(tree.postOrder.collect(), 4, 5, 2, 3, 1)
-                expectEqual(tree.levelOrder.collect(), 1, 2, 3, 4, 5)
+                expectEqual(tree.order.pre.collect(), 1, 2, 4, 5, 3)
+                expectEqual(tree.order.in.collect(), 4, 2, 5, 1, 3)
+                expectEqual(tree.order.post.collect(), 4, 5, 2, 3, 1)
+                expectEqual(tree.order.level.collect(), 1, 2, 3, 4, 5)
             }
 
             @Test
@@ -232,7 +232,7 @@
                 var positions: [__TreePosition] = []
                 positions.append(try tree.insert(1, at: .root))
 
-                for i in 0..<7 {
+                try (0..<7).forEach { i in
                     if i * 2 + 1 < 15 {
                         positions.append(try tree.insert(i * 2 + 2, at: .left(of: positions[i])))
                     }
@@ -309,7 +309,7 @@
                 _ = try tree.insert(Token(3, tracker: tracker), at: .right(of: root))
 
                 var values = [Int]()
-                tree.forEach.preOrder { token in
+                tree.forEach.pre { token in
                     values.append(token.value)
                 }
                 expectEqual(values, 1, 2, 3)
@@ -470,7 +470,7 @@
                 let root = try tree.insert(1, at: .root)
                 var positions: [__TreePosition] = [root]
 
-                for i in 0..<20 {
+                try (0..<20).forEach { i in
                     let parent = positions[i / 2]
                     if i % 2 == 0 && tree.left(of: parent) == nil {
                         positions.append(try tree.insert(i + 2, at: .left(of: parent)))

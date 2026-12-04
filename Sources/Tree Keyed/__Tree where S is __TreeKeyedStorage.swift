@@ -91,7 +91,7 @@
     extension __Tree where S: __TreeKeyedStorage {
 
         @inlinable
-        public func keyPath(to position: Position) -> [Key]? {
+        public func path(to position: Position) -> [Key]? {
             guard let handle = _liveHandle(position) else { return nil }
 
             var path: [Key] = []

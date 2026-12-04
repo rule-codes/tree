@@ -19,7 +19,7 @@
 
                 positions.append(try tree.insert(0, at: .root))
 
-                for i in 1..<10_000 {
+                try (1..<10_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -40,7 +40,7 @@
 
                 positions.append(try tree.insert(0, at: .root))
 
-                for i in 1..<50_000 {
+                try (1..<50_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -60,7 +60,7 @@
                 positions.reserveCapacity(1_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<1_000 {
+                try (1..<1_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -90,7 +90,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<10_000 {
+                try (1..<10_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -101,7 +101,7 @@
                 }
 
                 var count = 0
-                tree.forEach.preOrder { _ in count += 1 }
+                tree.forEach.pre { _ in count += 1 }
                 #expect(count == 10_000)
             }
 
@@ -112,7 +112,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<10_000 {
+                try (1..<10_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -123,7 +123,7 @@
                 }
 
                 var count = 0
-                tree.forEach.inOrder { _ in count += 1 }
+                tree.forEach.in { _ in count += 1 }
                 #expect(count == 10_000)
             }
 
@@ -134,7 +134,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<10_000 {
+                try (1..<10_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -145,7 +145,7 @@
                 }
 
                 var count = 0
-                tree.forEach.postOrder { _ in count += 1 }
+                tree.forEach.post { _ in count += 1 }
                 #expect(count == 10_000)
             }
 
@@ -156,7 +156,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<10_000 {
+                try (1..<10_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -167,7 +167,7 @@
                 }
 
                 var count = 0
-                tree.forEach.levelOrder { _ in count += 1 }
+                tree.forEach.level { _ in count += 1 }
                 #expect(count == 10_000)
             }
 
@@ -178,7 +178,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<10_000 {
+                try (1..<10_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -189,7 +189,7 @@
                 }
 
                 let leftChild = tree.left(of: positions[0])!
-                try tree.removeSubtree(at: leftChild)
+                try tree.prune(at: leftChild)
 
                 #expect(tree.count < 10_000)
             }
@@ -201,7 +201,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<10_000 {
+                try (1..<10_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -222,7 +222,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree1.insert(0, at: .root))
-                for i in 1..<10_000 {
+                try (1..<10_000).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -265,7 +265,7 @@
                 positions.reserveCapacity(100)
 
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<100 {
+                try (1..<100).forEach { i in
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -292,7 +292,7 @@
                 var tree = __Tree<__TreeColumn.N<Int, 2>>()
 
                 var current = try tree.insert(0, at: .root)
-                for i in 1..<1_000 {
+                try (1..<1_000).forEach { i in
                     current = try tree.insert(i, at: .left(of: current))
                 }
 
@@ -309,7 +309,7 @@
                 var tree = __Tree<__TreeColumn.N<Int, 2>>()
 
                 var current = try tree.insert(0, at: .root)
-                for i in 1..<5_000 {
+                try (1..<5_000).forEach { i in
                     current = try tree.insert(i, at: .left(of: current))
                 }
 
@@ -335,7 +335,7 @@
                 var positions: [__TreePosition] = []
                 positions.reserveCapacity(nodeCount)
                 positions.append(try tree.insert(0, at: .root))
-                for i in 1..<nodeCount {
+                try (1..<nodeCount).forEach { i in
                     let parent = positions[(i - 1) / 2]
                     positions.append(try tree.insert(i, at: i % 2 == 1 ? .left(of: parent) : .right(of: parent)))
                 }
@@ -356,10 +356,10 @@
                 var inOrder: [Int] = []
                 var post: [Int] = []
                 var level: [Int] = []
-                tree.forEach.preOrder { pre.append($0) }
-                tree.forEach.inOrder { inOrder.append($0) }
-                tree.forEach.postOrder { post.append($0) }
-                tree.forEach.levelOrder { level.append($0) }
+                tree.forEach.pre { pre.append($0) }
+                tree.forEach.in { inOrder.append($0) }
+                tree.forEach.post { post.append($0) }
+                tree.forEach.level { level.append($0) }
                 #expect(level == Array(0..<10_000))
                 #expect(pre.first == 0)
                 #expect(post.last == 0)
@@ -372,17 +372,17 @@
             func `Every traversal order visits a 5,000-deep left chain in chain order`() throws {
                 var tree = __Tree<__TreeColumn.N<Int, 2>>()
                 var current = try tree.insert(0, at: .root)
-                for i in 1..<5_000 {
+                try (1..<5_000).forEach { i in
                     current = try tree.insert(i, at: .left(of: current))
                 }
                 var pre: [Int] = []
                 var inOrder: [Int] = []
                 var post: [Int] = []
                 var level: [Int] = []
-                tree.forEach.preOrder { pre.append($0) }
-                tree.forEach.inOrder { inOrder.append($0) }
-                tree.forEach.postOrder { post.append($0) }
-                tree.forEach.levelOrder { level.append($0) }
+                tree.forEach.pre { pre.append($0) }
+                tree.forEach.in { inOrder.append($0) }
+                tree.forEach.post { post.append($0) }
+                tree.forEach.level { level.append($0) }
                 #expect(pre == Array(0..<5_000))
                 #expect(level == Array(0..<5_000))
                 #expect(inOrder == Array((0..<5_000).reversed()))
