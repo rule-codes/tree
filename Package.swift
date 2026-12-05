@@ -109,7 +109,6 @@ let package = Package(
                 .target(name: "Tree"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Dictionary", package: "dictionary"),
-                .product(name: "Dictionary Ordered Core", package: "dictionary"),
                 .product(name: "Dictionary Ordered", package: "dictionary"),
                 .product(name: "Hash Table Indexed", package: "hash-table"),
                 .product(name: "Hash Table", package: "hash-table"),

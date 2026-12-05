@@ -2,7 +2,7 @@
     public import Buffer
     public import Buffer_Linear
     public import Dictionary
-    public import Dictionary_Ordered_Core
+    public import Dictionary_Ordered
     public import Hash_Table_Indexed
     public import Hash_Table
     public import Memory
@@ -28,7 +28,7 @@
 
         @usableFromInline
         typealias Children = __DictionaryOrdered<
-            Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Hash.Entry<Key, Store.Generational.Handle>>>.Linear>>.Shared
+            Buffer<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<__DictionaryEntry<Key, Store.Generational.Handle>>>.Linear>>.Shared
         >
     }
 

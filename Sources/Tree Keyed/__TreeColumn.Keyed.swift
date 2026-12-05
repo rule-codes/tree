@@ -99,7 +99,7 @@
             at handle: Store.Generational.Handle,
             address: Key
         ) -> Store.Generational.Handle? {
-            _arena.withLinks(at: handle) { $0.children.withValue(forKey: address) { $0 } }
+            _arena.withLinks(at: handle) { $0.children.peek(forKey: address) { $0 } }
         }
 
         @inlinable
@@ -127,7 +127,7 @@
             from parent: Store.Generational.Handle
         ) {
             guard let key = _arena.withLinks(at: child, { $0.parentKey }) else { return }
-            _arena.withLinksMut(at: parent) { _ = $0.children.removeValue(forKey: key) }
+            _arena.withLinksMut(at: parent) { _ = $0.children.remove(forKey: key) }
         }
 
         @inlinable
