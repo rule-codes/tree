@@ -3,8 +3,7 @@
     public import Buffer_Ring
     public import Iterator
     public import Memory
-    public import Memory_Allocator
-    public import Buffer_Shared
+    public import Buffer_Sharing
     public import Queue
     public import Storage
     public import Store

@@ -1,9 +1,6 @@
-import Buffer_Shared
+import Buffer_Sharing
 import Index
 import Memory
-import Memory_Allocator
-import Memory_Allocator_Pool
-import Memory_Pool
 import Storage
 import Store
 import Tree
@@ -63,13 +60,13 @@ extension Positional {
 
 extension Positional.Arena where Element: ~Copyable {
     var count: Index<Element>.Count {
-        Index<Element>.Count(UInt(Int(bitPattern: _column.withColumn { $0.count })))
+        Index<Element>.Count(UInt(Int(bitPattern: _column.read { $0.count })))
     }
     func liveHandle(_ position: __TreePosition) -> Store::Store.Generational.Handle? {
         let slot = Int(bitPattern: position.index)
         guard
             slot >= 0,
-            let handle = _column.withColumn({ $0.handle(at: Index<Slot>(Ordinal(UInt(slot)))) }),
+            let handle = _column.read({ $0.handle(at: Index<Slot>(Ordinal(UInt(slot)))) }),
             handle.generation == position.token
         else { return nil }
         return handle
@@ -79,53 +76,53 @@ extension Positional.Arena where Element: ~Copyable {
         links: consuming ChildLinks,
         parent: Store::Store.Generational.Handle?
     ) -> Store::Store.Generational.Handle {
-        _column.withUnique(
+        _column.modify(
             consuming: Slot(element: element, links: links, parentHandle: parent)
         ) { column, node -> Store::Store.Generational.Handle in
             if column.count == column.capacity {
                 let doubled = Index<Slot>.Count(UInt(2 &* Int(bitPattern: column.capacity)))
-                column.grow(to: doubled)
+                column.reserve(minimum: doubled)
             }
             return column.insert(node)
         }
     }
     mutating func removeNode(_ handle: Store::Store.Generational.Handle) -> Element {
-        guard let node = _column.withUnique({ $0.remove(handle) }) else {
+        guard let node = _column.modify({ $0.remove(handle) }) else {
 
             preconditionFailure("Positional.Arena: live handle failed to resolve on removal")
         }
         return node.element
     }
     mutating func removeAll() {
-        _column.withUnique { $0.removeAll() }
+        _column.modify { $0.removeAll() }
         rootHandle = nil
     }
     func parentHandle(of handle: Store::Store.Generational.Handle) -> Store::Store.Generational.Handle? {
-        _column.withColumn { $0[handle].parentHandle }
+        _column.read { $0[handle].parentHandle }
     }
     func withElement<R: ~Copyable>(
         at handle: Store::Store.Generational.Handle,
         _ body: (borrowing Element) -> R
     ) -> R {
-        _column.withColumn { body($0[handle].element) }
+        _column.read { body($0[handle].element) }
     }
     func withLinks<R: ~Copyable>(
         at handle: Store::Store.Generational.Handle,
         _ body: (borrowing ChildLinks) -> R
     ) -> R {
-        _column.withColumn { body($0[handle].links) }
+        _column.read { body($0[handle].links) }
     }
     mutating func withLinksMut<R: ~Copyable>(
         at handle: Store::Store.Generational.Handle,
         _ body: (inout ChildLinks) -> R
     ) -> R {
-        _column.withUnique { body(&$0[handle].links) }
+        _column.modify { body(&$0[handle].links) }
     }
     mutating func withElementMut<R: ~Copyable>(
         at handle: Store::Store.Generational.Handle,
         _ body: (inout Element) -> R
     ) -> R {
-        _column.withUnique { body(&$0[handle].element) }
+        _column.modify { body(&$0[handle].element) }
     }
 }
 
