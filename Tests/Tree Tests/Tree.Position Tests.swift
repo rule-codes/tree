@@ -9,9 +9,9 @@ struct `Tree.Position Tests` {
     func `position token keeps a generation beyond the 32-bit range`() {
         let tree = Tree<Int>()
         let wrapped = Int(UInt32.max) + 2
-        let position = tree._position(of: Store.Generational.Handle.init(index: Ordinal(UInt(bitPattern: 0)), generation: Cardinal(UInt(bitPattern: wrapped))))
+        let position = tree._position(of: Store.Generational.Handle(index: Ordinal(UInt(bitPattern: 0)), generation: Cardinal(UInt(bitPattern: wrapped))))
         #expect(position.token == wrapped)
-        #expect(position != tree._position(of: Store.Generational.Handle.init(index: Ordinal(UInt(bitPattern: 0)), generation: Cardinal(UInt(bitPattern: 1)))))
+        #expect(position != tree._position(of: Store.Generational.Handle(index: Ordinal(UInt(bitPattern: 0)), generation: Cardinal(UInt(bitPattern: 1)))))
     }
 
     @Test

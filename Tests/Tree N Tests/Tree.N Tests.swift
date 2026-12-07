@@ -232,7 +232,7 @@
                 var positions: [__TreePosition] = []
                 positions.append(try tree.insert(1, at: .root))
 
-                try (0..<7).forEach { i in
+                for i in 0..<7 {
                     if i * 2 + 1 < 15 {
                         positions.append(try tree.insert(i * 2 + 2, at: .left(of: positions[i])))
                     }
@@ -470,7 +470,7 @@
                 let root = try tree.insert(1, at: .root)
                 var positions: [__TreePosition] = [root]
 
-                try (0..<20).forEach { i in
+                for i in 0..<20 {
                     let parent = positions[i / 2]
                     if i % 2 == 0 && tree.left(of: parent) == nil {
                         positions.append(try tree.insert(i + 2, at: .left(of: parent)))

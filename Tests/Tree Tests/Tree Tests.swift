@@ -25,7 +25,7 @@ extension `Tree Tests` {
         var tree = Tree<Int>()
         var position = try tree.insert(0, at: .root)
 
-        try (1...4).forEach { value in
+        for value in 1...4 {
             position = try tree.insert(value, at: .child(of: position, at: 0))
         }
         return tree
@@ -136,7 +136,7 @@ extension `Tree Tests`.Unit {
         var positions: [Tree<Int>.Position] = []
         positions.append(try tree.insert(0, at: .root))
 
-        try (1...1000).forEach { value in
+        for value in 1...1000 {
             positions.append(try tree.insert(value, at: .child(of: positions[value - 1], at: 0)))
         }
         #expect(tree.count == 1001)

@@ -143,7 +143,7 @@
             _ body: (Store.Generational.Handle) -> Void
         ) {
             _arena.withLinks(at: handle) { links in
-                (0..<n).forEach { slot in
+                for slot in 0..<n {
                     if let child = links[slot] { body(child) }
                 }
             }

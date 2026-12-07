@@ -19,7 +19,7 @@
 
                 positions.append(try tree.insert(0, at: .root))
 
-                try (1..<10_000).forEach { i in
+                for i in 1..<10_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -40,7 +40,7 @@
 
                 positions.append(try tree.insert(0, at: .root))
 
-                try (1..<50_000).forEach { i in
+                for i in 1..<50_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -60,7 +60,7 @@
                 positions.reserveCapacity(1_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<1_000).forEach { i in
+                for i in 1..<1_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -90,7 +90,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<10_000).forEach { i in
+                for i in 1..<10_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -112,7 +112,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<10_000).forEach { i in
+                for i in 1..<10_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -134,7 +134,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<10_000).forEach { i in
+                for i in 1..<10_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -156,7 +156,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<10_000).forEach { i in
+                for i in 1..<10_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -178,7 +178,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<10_000).forEach { i in
+                for i in 1..<10_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -201,7 +201,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<10_000).forEach { i in
+                for i in 1..<10_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -222,7 +222,7 @@
                 positions.reserveCapacity(10_000)
 
                 positions.append(try tree1.insert(0, at: .root))
-                try (1..<10_000).forEach { i in
+                for i in 1..<10_000 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -265,7 +265,7 @@
                 positions.reserveCapacity(100)
 
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<100).forEach { i in
+                for i in 1..<100 {
                     let parentIndex = (i - 1) / 2
                     let parent = positions[parentIndex]
                     if i % 2 == 1 {
@@ -292,7 +292,7 @@
                 var tree = __Tree<__TreeColumn.N<Int, 2>>()
 
                 var current = try tree.insert(0, at: .root)
-                try (1..<1_000).forEach { i in
+                for i in 1..<1_000 {
                     current = try tree.insert(i, at: .left(of: current))
                 }
 
@@ -309,7 +309,7 @@
                 var tree = __Tree<__TreeColumn.N<Int, 2>>()
 
                 var current = try tree.insert(0, at: .root)
-                try (1..<5_000).forEach { i in
+                for i in 1..<5_000 {
                     current = try tree.insert(i, at: .left(of: current))
                 }
 
@@ -335,7 +335,7 @@
                 var positions: [__TreePosition] = []
                 positions.reserveCapacity(nodeCount)
                 positions.append(try tree.insert(0, at: .root))
-                try (1..<nodeCount).forEach { i in
+                for i in 1..<nodeCount {
                     let parent = positions[(i - 1) / 2]
                     positions.append(try tree.insert(i, at: i % 2 == 1 ? .left(of: parent) : .right(of: parent)))
                 }
@@ -372,7 +372,7 @@
             func `Every traversal order visits a 5,000-deep left chain in chain order`() throws {
                 var tree = __Tree<__TreeColumn.N<Int, 2>>()
                 var current = try tree.insert(0, at: .root)
-                try (1..<5_000).forEach { i in
+                for i in 1..<5_000 {
                     current = try tree.insert(i, at: .left(of: current))
                 }
                 var pre: [Int] = []
