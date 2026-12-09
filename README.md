@@ -1,6 +1,6 @@
 # tree
 
-Use this package when you are writing a new tree storage layout, or code that should work over any tree regardless of its layout. It provides `__Tree<S>`, the shape-independent tree over a storage `S` that conforms to `__TreeStorage`, nodes addressed by `__TreePosition`, and the `Traversable` protocol that its `child` and `forEach` views are built on. To store values, use a sibling package instead: swift-tree-column for a tree with any number of ordered children per node, swift-tree-n for a tree with a fixed number of child slots per node (binary included), swift-tree-keyed for children addressed by a hashable key. Add new storage layouts under the `TreeStorage` namespace.
+Use this package when you are writing a new tree storage layout, or code that should work over any tree regardless of its layout. It provides `__Tree<S>`, the shape-independent tree over a storage `S` that conforms to `__TreeStorage`, nodes addressed by `__TreePosition`, and the `Traversable` protocol that its `child` and `forEach` views are built on. To store values, use a sibling package instead: tree-column for a tree with any number of ordered children per node, swift-tree-n for a tree with a fixed number of child slots per node (binary included), swift-tree-keyed for children addressed by a hashable key. Add new storage layouts under the `TreeStorage` namespace.
 
 ## Laws
 
