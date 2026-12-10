@@ -2,7 +2,7 @@
     public import Tree
 
     @resultBuilder
-    public enum __TreeNBuilder<Element> {
+    @frozen public enum __TreeNBuilder<Element> {
 
         @inlinable
         public static func buildExpression(_ expression: Element) -> [Element] {

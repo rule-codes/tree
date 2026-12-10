@@ -1,7 +1,7 @@
 #if Sequence
     public import Index
 
-    public struct __TreeNChildSlot<let n: Int>: Sendable, Equatable, Hashable {
+    @frozen public struct __TreeNChildSlot<let n: Int>: Sendable, Equatable, Hashable {
 
         public let index: Int
 

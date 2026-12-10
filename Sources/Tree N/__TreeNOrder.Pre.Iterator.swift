@@ -6,7 +6,7 @@
     public import Tree
 
     extension __TreeNOrder.Pre {
-        public struct Iterator<S: __TreeNStorage>: ~Copyable, Iterator::Iterator.`Protocol`
+        @frozen public struct Iterator<S: __TreeNStorage>: ~Copyable, Iterator::Iterator.`Protocol`
         where S.Element: Copyable {
             @usableFromInline
             let tree: __Tree<S>

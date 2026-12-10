@@ -7,7 +7,7 @@
 
     extension __TreeNOrder.Post {
 
-        public struct Iterator<S: __TreeNStorage>: ~Copyable, Iterator::Iterator.`Protocol`
+        @frozen public struct Iterator<S: __TreeNStorage>: ~Copyable, Iterator::Iterator.`Protocol`
         where S.Element: Copyable {
             @usableFromInline
             let tree: __Tree<S>

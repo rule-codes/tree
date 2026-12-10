@@ -1,5 +1,5 @@
 #if Dictionary
-    public enum __TreeKeyedInsertPosition<Key: Swift::Hashable> {
+    @frozen public enum __TreeKeyedInsertPosition<Key: Swift::Hashable> {
 
         case root
 

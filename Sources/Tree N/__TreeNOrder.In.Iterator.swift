@@ -7,7 +7,7 @@
 
     extension __TreeNOrder.In {
 
-        public struct Iterator<S: __TreeNStorage>: ~Copyable, Iterator::Iterator.`Protocol`
+        @frozen public struct Iterator<S: __TreeNStorage>: ~Copyable, Iterator::Iterator.`Protocol`
         where S.Element: Copyable, S.Address == __TreeNChildSlot<2> {
             @usableFromInline
             let tree: __Tree<S>

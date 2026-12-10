@@ -5,7 +5,7 @@
     public import Tree
 
     extension __TreeColumn {
-        public struct N<Element: ~Copyable, let n: Int>: ~Copyable {
+        @frozen public struct N<Element: ~Copyable, let n: Int>: ~Copyable {
             @usableFromInline
             var _arena: __TreeArena<Element, InlineArray<n, Store.Generational.Handle?>>
 

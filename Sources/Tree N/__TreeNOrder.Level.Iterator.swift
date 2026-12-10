@@ -11,7 +11,7 @@
 
     extension __TreeNOrder.Level {
 
-        public struct Iterator<S: __TreeNStorage>: Iterator::Iterator.`Protocol`
+        @frozen public struct Iterator<S: __TreeNStorage>: Iterator::Iterator.`Protocol`
         where S.Element: Copyable {
             @usableFromInline
             let tree: __Tree<S>

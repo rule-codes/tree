@@ -1,7 +1,7 @@
 #if Sequence
     extension __TreeNNested {
 
-        public struct Node {
+        @frozen public struct Node {
 
             public let element: Element
 

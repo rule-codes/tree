@@ -1,7 +1,7 @@
 #if Sequence
     public import Tree
 
-    public enum __TreeNNested<Element> {}
+    @frozen public enum __TreeNNested<Element> {}
 
     extension __Tree where S: __TreeNStorage, S.Address == __TreeNChildSlot<2>, S.Element: Copyable {
 

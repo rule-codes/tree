@@ -1,6 +1,6 @@
 public import Index
 
-public struct __TreePosition: Sendable, Equatable, Hashable {
+@frozen public struct __TreePosition: Sendable, Equatable, Hashable {
 
     public let index: Index<Self>
 

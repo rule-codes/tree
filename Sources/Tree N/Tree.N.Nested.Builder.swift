@@ -4,7 +4,7 @@
     extension __TreeNNested {
 
         @resultBuilder
-        public enum Builder {
+        @frozen public enum Builder {
 
             @inlinable
             public static func buildExpression(_ expression: Node) -> [Node] {

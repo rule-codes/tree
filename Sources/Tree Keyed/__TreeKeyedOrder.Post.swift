@@ -1,6 +1,6 @@
 #if Dictionary
     extension __TreeKeyedOrder {
 
-        public enum Post {}
+        @frozen public enum Post {}
     }
 #endif

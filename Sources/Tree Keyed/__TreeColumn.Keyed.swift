@@ -9,7 +9,7 @@
 
     extension __TreeColumn {
 
-        public struct Keyed<Element: ~Copyable, Key: Swift::Hashable>: ~Copyable {
+        @frozen public struct Keyed<Element: ~Copyable, Key: Swift::Hashable>: ~Copyable {
 
             @usableFromInline
             var _arena: __TreeArena<Element, __TreeKeyedLinks<Key>>

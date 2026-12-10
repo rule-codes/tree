@@ -11,7 +11,7 @@
 
     extension __TreeKeyedOrder.Level {
 
-        public struct Iterator<S: __TreeKeyedStorage>: Iterator::Iterator.`Protocol`
+        @frozen public struct Iterator<S: __TreeKeyedStorage>: Iterator::Iterator.`Protocol`
         where S.Element: Copyable {
             @usableFromInline
             let tree: __Tree<S>

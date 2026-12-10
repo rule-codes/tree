@@ -1,10 +1,17 @@
 #if Dictionary
-    public struct __TreeKeyedDiff<Key: Swift::Hashable, Value: Equatable> {
+    public import Difference
+
+    @frozen public struct __TreeKeyedDiff<Key: Swift::Hashable, Value: Equatable> {
         public let operations: [Operation]
 
         public init(operations: [Operation]) {
             self.operations = operations
         }
+    }
+
+    extension __TreeKeyedDiff {
+
+        public typealias Operation = Difference::Difference.Change<[Key], Value>
     }
 
     extension __TreeKeyedDiff {

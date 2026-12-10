@@ -1,5 +1,5 @@
 #if Dictionary
-    public enum __TreeKeyedError<Key: Swift::Hashable>: Swift::Error {
+    @frozen public enum __TreeKeyedError<Key: Swift::Hashable>: Swift::Error {
 
         case invalidPosition
 

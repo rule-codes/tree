@@ -1,6 +1,6 @@
 #if Sequence
     extension __TreeNOrder {
 
-        public enum Level {}
+        @frozen public enum Level {}
     }
 #endif

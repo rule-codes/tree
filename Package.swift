@@ -52,6 +52,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Sharing"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main", traits: ["MemorySmall"]),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/difference", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/dictionary",
             branch: "main"
@@ -124,6 +125,7 @@ let package = Package(
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Store", package: "store"),
+                .product(name: "Difference", package: "difference"),
             ],
             path: "Sources/Tree Keyed"
         ),
@@ -131,6 +133,7 @@ let package = Package(
             name: "Tree Keyed Tests",
             dependencies: [
                 .target(name: "Tree Keyed"),
+                .product(name: "Difference", package: "difference"),
                 .product(name: "Index Test Support", package: "index"),
                 .product(name: "Sequence", package: "sequence"),
             ],

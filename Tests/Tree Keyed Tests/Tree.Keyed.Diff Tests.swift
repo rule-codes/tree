@@ -1,4 +1,5 @@
 #if Dictionary
+    import Difference
     import Index_Test_Support
     import Testing
 

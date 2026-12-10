@@ -1,3 +1,3 @@
 #if Dictionary
-    public enum __TreeKeyedOrder {}
+    @frozen public enum __TreeKeyedOrder {}
 #endif
