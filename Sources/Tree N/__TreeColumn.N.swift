@@ -5,7 +5,8 @@
     public import Tree
 
     extension __TreeColumn {
-        @frozen public struct N<Element: ~Copyable, let n: Int>: ~Copyable {
+        // UNFROZEN: tree storage; how it holds nodes can change.
+        public struct N<Element: ~Copyable, let n: Int>: ~Copyable {
             @usableFromInline
             var _arena: __TreeArena<Element, InlineArray<n, Store.Generational.Handle?>>
 

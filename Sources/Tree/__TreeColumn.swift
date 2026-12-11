@@ -1,1 +1,1 @@
-@frozen public enum __TreeColumn {}
+public enum __TreeColumn {}

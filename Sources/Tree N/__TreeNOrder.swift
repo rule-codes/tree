@@ -1,3 +1,3 @@
 #if Sequence
-    @frozen public enum __TreeNOrder {}
+    public enum __TreeNOrder {}
 #endif

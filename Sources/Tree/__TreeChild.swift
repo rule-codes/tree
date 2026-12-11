@@ -3,7 +3,7 @@ public import Property
 internal import Storage
 public import Store
 
-@frozen public enum __TreeChild {}
+public enum __TreeChild {}
 
 extension __TreeProtocol where Self: ~Copyable {
 

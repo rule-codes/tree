@@ -7,7 +7,8 @@
 
     extension __TreeKeyedOrder.Pre {
 
-        @frozen public struct Iterator<S: __TreeKeyedStorage>: ~Copyable, Iterator::Iterator.`Protocol`
+        // UNFROZEN: traversal state; how it holds pending nodes can change.
+        public struct Iterator<S: __TreeKeyedStorage>: ~Copyable, Iterator::Iterator.`Protocol`
         where S.Element: Copyable {
             @usableFromInline
             let tree: __Tree<S>

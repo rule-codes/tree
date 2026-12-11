@@ -1,5 +1,6 @@
 #if Dictionary
-    @frozen public enum __TreeKeyedError<Key: Swift::Hashable>: Swift::Error {
+    // UNFROZEN: the ways a keyed tree operation fails; more can come.
+    public enum __TreeKeyedError<Key: Swift::Hashable>: Swift::Error {
 
         case invalidPosition
 

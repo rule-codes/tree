@@ -7,7 +7,8 @@
 
     extension __TreeNOrder.In {
 
-        @frozen public struct Iterator<S: __TreeNStorage>: ~Copyable, Iterator::Iterator.`Protocol`
+        // UNFROZEN: traversal state; how it holds pending nodes can change.
+        public struct Iterator<S: __TreeNStorage>: ~Copyable, Iterator::Iterator.`Protocol`
         where S.Element: Copyable, S.Address == __TreeNChildSlot<2> {
             @usableFromInline
             let tree: __Tree<S>

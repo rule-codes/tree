@@ -9,7 +9,8 @@
 
     extension __TreeColumn {
 
-        @frozen public struct Keyed<Element: ~Copyable, Key: Swift::Hashable>: ~Copyable {
+        // UNFROZEN: tree storage; how it holds nodes can change.
+        public struct Keyed<Element: ~Copyable, Key: Swift::Hashable>: ~Copyable {
 
             @usableFromInline
             var _arena: __TreeArena<Element, __TreeKeyedLinks<Key>>

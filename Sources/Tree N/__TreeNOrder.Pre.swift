@@ -1,6 +1,6 @@
 #if Sequence
     extension __TreeNOrder {
 
-        @frozen public enum Pre {}
+        public enum Pre {}
     }
 #endif

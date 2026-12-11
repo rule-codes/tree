@@ -1,6 +1,6 @@
 public import Property
 
-@frozen public enum __TreeForEach {}
+public enum __TreeForEach {}
 
 extension __TreeProtocol where Self: ~Copyable {
 
