@@ -97,9 +97,11 @@
     extension Allocations {
         static let fixtureTree: __Tree<Fixture> = {
             var tree = __Tree(storage: Fixture())
-            guard let root = try? tree.insert(1, at: .root) else { return tree }
-            _ = try? tree.insert(2, at: .child(of: root, at: 0))
-            _ = try? tree.insert(3, at: .child(of: root, at: 1))
+            do {
+                let root = try tree.insert(1, at: .root)
+                _ = try tree.insert(2, at: .child(of: root, at: 0))
+                _ = try tree.insert(3, at: .child(of: root, at: 1))
+            } catch {}
             return tree
         }()
 
@@ -130,7 +132,7 @@
         @Test
         func `__Tree.validate(_:)`() {
             let root = Self.fixtureRoot
-            Self.record("__Tree.validate(_:)", expected: 0) { Benchmark.consume(try? Self.fixtureTree.validate(root)) }
+            Self.record("__Tree.validate(_:)", expected: 0) { do { Benchmark.consume(try Self.fixtureTree.validate(root)) } catch {} }
         }
 
         @Test
@@ -174,7 +176,7 @@
             let left = Self.fixtureLeft
             Self.record("__Tree.insert(_:at:)", expected: 0) {
                 var tree = Self.fixtureTree
-                Benchmark.consume(try? tree.insert(4, at: .child(of: left, at: 0)))
+                do { Benchmark.consume(try tree.insert(4, at: .child(of: left, at: 0))) } catch {}
             }
         }
 
@@ -183,7 +185,7 @@
             let left = Self.fixtureLeft
             Self.record("__Tree.remove(at:)", expected: 0) {
                 var tree = Self.fixtureTree
-                Benchmark.consume(try? tree.remove(at: left))
+                do { Benchmark.consume(try tree.remove(at: left)) } catch {}
             }
         }
 
@@ -192,7 +194,7 @@
             let root = Self.fixtureRoot
             Self.record("__Tree.prune(at:)", expected: 2) {
                 var tree = Self.fixtureTree
-                try? tree.prune(at: root)
+                do { try tree.prune(at: root) } catch {}
                 Benchmark.consume(tree)
             }
         }

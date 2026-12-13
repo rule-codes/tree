@@ -19,10 +19,10 @@
                 try body(path, _value(of: handle))
 
                 let children = _children(of: handle)
-                (0..<children.count).reversed().forEach { i in
+                for child in children.reversed() {
                     var childPath = path
-                    childPath.append(children[i].key)
-                    pending.push((children[i].handle, childPath))
+                    childPath.append(child.key)
+                    pending.push((child.handle, childPath))
                 }
             }
         }
@@ -40,10 +40,10 @@
                 try await body(path, _value(of: handle))
 
                 let children = _children(of: handle)
-                (0..<children.count).reversed().forEach { i in
+                for child in children.reversed() {
                     var childPath = path
-                    childPath.append(children[i].key)
-                    pending.push((children[i].handle, childPath))
+                    childPath.append(child.key)
+                    pending.push((child.handle, childPath))
                 }
             }
         }
@@ -177,8 +177,8 @@
                 }
 
                 let children = _children(of: sourceHandle)
-                (0..<children.count).reversed().forEach { i in
-                    pending.push((children[i].handle, handle, children[i].key))
+                for child in children.reversed() {
+                    pending.push((child.handle, handle, child.key))
                 }
             }
 
@@ -254,14 +254,14 @@
                 }
 
                 let children = _children(of: sourceHandle)
-                (0..<children.count).reversed().forEach { i in
+                for child in children.reversed() {
                     var childPath = path
-                    childPath.append(children[i].key)
+                    childPath.append(child.key)
                     pending.push(
                         (
-                            children[i].handle,
+                            child.handle,
                             handle,
-                            children[i].key,
+                            child.key,
                             childPath,
                             shouldBroadcast ? newValue : nil
                         )
@@ -373,14 +373,14 @@
                 }
 
                 let children = _children(of: sourceHandle)
-                (0..<children.count).reversed().forEach { i in
+                for child in children.reversed() {
                     var childPath = path
-                    childPath.append(children[i].key)
+                    childPath.append(child.key)
                     pending.push(
                         (
-                            children[i].handle,
+                            child.handle,
                             handle,
-                            children[i].key,
+                            child.key,
                             childPath,
                             shouldBroadcast ? newValue : nil
                         )

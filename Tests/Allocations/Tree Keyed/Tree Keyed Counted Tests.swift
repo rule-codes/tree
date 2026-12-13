@@ -10,15 +10,17 @@
 
         static let keyed: Keyed = {
             var tree = Keyed()
-            guard let root = try? tree.insert(1, at: Keyed.Insert.Position.root) else { return tree }
-            _ = try? tree.insert(2, at: Keyed.Insert.Position.child(of: root, key: 10))
-            _ = try? tree.insert(3, at: Keyed.Insert.Position.child(of: root, key: 20))
+            do {
+                let root = try tree.insert(1, at: Keyed.Insert.Position.root)
+                _ = try tree.insert(2, at: Keyed.Insert.Position.child(of: root, key: 10))
+                _ = try tree.insert(3, at: Keyed.Insert.Position.child(of: root, key: 20))
+            } catch {}
             return tree
         }()
 
         static let optionals: Optionals = {
             var tree = Optionals()
-            _ = try? tree.insert(1, at: Optionals.Insert.Position.root)
+            do { _ = try tree.insert(1, at: Optionals.Insert.Position.root) } catch {}
             return tree
         }()
 
@@ -126,7 +128,7 @@
             let child = Self.keyedChild
             Self.record("__Tree.update(at:_:)", expected: 5) {
                 var tree = Self.keyed
-                try? tree.update(at: child, 5)
+                do { try tree.update(at: child, 5) } catch {}
                 Benchmark.consume(tree)
             }
         }
@@ -136,7 +138,7 @@
             let path = [10]
             Self.record("__Tree.update(_:at:)", expected: 5) {
                 var tree = Self.keyed
-                try? tree.update(5, at: path)
+                do { try tree.update(5, at: path) } catch {}
                 Benchmark.consume(tree)
             }
         }
@@ -146,7 +148,7 @@
             let root = Self.keyedRoot
             Self.record("__Tree.insert(_:at:)", expected: 28) {
                 var tree = Self.keyed
-                Benchmark.consume(try? tree.insert(4, at: Keyed.Insert.Position.child(of: root, key: 30)))
+                do { Benchmark.consume(try tree.insert(4, at: Keyed.Insert.Position.child(of: root, key: 30))) } catch {}
             }
         }
 
@@ -155,7 +157,7 @@
             let path = [10, 30]
             Self.record("__Tree.insert(_:at:)", expected: 28) {
                 var tree = Self.optionals
-                Benchmark.consume(try? tree.insert(4, at: path))
+                do { Benchmark.consume(try tree.insert(4, at: path)) } catch {}
             }
         }
 
@@ -164,7 +166,7 @@
             let path = [10, 30]
             Self.record("__Tree.insert(_:at:intermediateValue:)", expected: 15) {
                 var tree = Self.keyed
-                Benchmark.consume(try? tree.insert(4, at: path) { _ in 0 })
+                do { Benchmark.consume(try tree.insert(4, at: path) { _ in 0 }) } catch {}
             }
         }
 

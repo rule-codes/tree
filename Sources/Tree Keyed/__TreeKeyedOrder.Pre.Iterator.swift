@@ -36,8 +36,8 @@
             let value = tree._value(of: handle)
 
             let children = tree._children(of: handle)
-            (0..<children.count).reversed().forEach { i in
-                pending.push(children[i].handle)
+            for child in children.reversed() {
+                pending.push(child.handle)
             }
 
             return value
