@@ -38,7 +38,7 @@
         @Test
         func `__Tree.init(minimumCapacity:) of a keyed tree`() {
             let capacity = Self.capacity
-            Self.record("__Tree.init(minimumCapacity:)", expected: 4) {
+            Self.record("__Tree.init(minimumCapacity: Index::Index<Element>.Count)", expected: 4) {
                 Benchmark.consume(Keyed(minimumCapacity: capacity))
             }
         }
@@ -58,7 +58,7 @@
         @Test
         func `__TreeColumn.Keyed.init(minimumCapacity:)`() {
             let capacity = Self.capacity
-            Self.record("__TreeColumn.Keyed.init(minimumCapacity:)", expected: 4) {
+            Self.record("__TreeColumn.Keyed.init(minimumCapacity: Index<Element>.Count)", expected: 4) {
                 Benchmark.consume(__TreeColumn.Keyed<Int, Int>(minimumCapacity: capacity))
             }
         }
@@ -115,12 +115,14 @@
         }
 
         @Test
-        func `__Tree.subscript(_:)`() {
+        func `__Tree.subscript(_: [Key])`() {
             let path = [10]
-            Self.record("__Tree.subscript(_:)", expected: 0) {
-                Benchmark.consume(Self.keyed[path])
-                Benchmark.consume(Self.keyed[10])
-            }
+            Self.record("__Tree.subscript(_: [Key])", expected: 0) { Benchmark.consume(Self.keyed[path]) }
+        }
+
+        @Test
+        func `__Tree.subscript(_: Key)`() {
+            Self.record("__Tree.subscript(_: Key)", expected: 0) { Benchmark.consume(Self.keyed[10]) }
         }
 
         @Test
@@ -146,7 +148,7 @@
         @Test
         func `__Tree.insert(_:at:) of an insert position`() {
             let root = Self.keyedRoot
-            Self.record("__Tree.insert(_:at:)", expected: 28) {
+            Self.record("__Tree.insert(_: Value, at: Insert.Position)", expected: 28) {
                 var tree = Self.keyed
                 do { Benchmark.consume(try tree.insert(4, at: Keyed.Insert.Position.child(of: root, key: 30))) } catch {}
             }
@@ -155,7 +157,7 @@
         @Test
         func `__Tree.insert(_:at:) of a key path`() {
             let path = [10, 30]
-            Self.record("__Tree.insert(_:at:)", expected: 28) {
+            Self.record("__Tree.insert(_: U?, at: [Key])", expected: 28) {
                 var tree = Self.optionals
                 do { Benchmark.consume(try tree.insert(4, at: path)) } catch {}
             }
@@ -187,7 +189,7 @@
 
         @Test
         func `__Tree.forEach(_:)`() {
-            Self.record("__Tree.forEach(_:)", expected: 5) {
+            Self.record("__Tree.forEach(_: ([Key], Value) throws(E) -> Void)", expected: 5) {
                 var sum = 0
                 Self.keyed.forEach { path, value in sum += path.count + value }
                 Benchmark.consume(sum)
@@ -196,7 +198,7 @@
 
         @Test
         func `__Tree.forEach(_:) with an async body`() {
-            Self.record("__Tree.forEach(_:)", expected: 5) { () async in
+            Self.record("__Tree.forEach(_: ([Key], Value) async throws(E) -> Void)", expected: 5) { () async in
                 var sum = 0
                 await Self.keyed.forEach { path, value async in sum += path.count + value }
                 Benchmark.consume(sum)
@@ -204,18 +206,39 @@
         }
 
         @Test
-        func `__Tree.map(_:)`() {
-            Self.record("__Tree.map(_:)", expected: 88) {
+        func `__Tree.map(_:) of a value`() {
+            Self.record("__Tree.map(_: (Value) -> U)", expected: 28) {
                 Benchmark.consume(Self.keyed.map { $0 * 2 })
+            }
+        }
+
+        @Test
+        func `__Tree.map(_:) of a path and a value`() {
+            Self.record("__Tree.map(_: ([Key], Value) throws(E) -> U)", expected: 30) {
                 Benchmark.consume(Self.keyed.map { path, value in path.count + value })
+            }
+        }
+
+        @Test
+        func `__Tree.map(_:) with a recursion flag`() {
+            Self.record("__Tree.map(_: ([Key], Value) throws(E) -> (U, recursivelyApply: Bool))", expected: 30) {
                 Benchmark.consume(Self.keyed.map { path, value in (path.count + value, recursivelyApply: false) })
             }
         }
 
         @Test
         func `__Tree.map(_:) with an async transform`() {
-            Self.record("__Tree.map(_:)", expected: 88) { () async in
+            Self.record("__Tree.map(_: ([Key], Value) async throws(E) -> U)", expected: 30) { () async in
                 Benchmark.consume(await Self.keyed.map { path, value async in path.count + value })
+            }
+        }
+
+        @Test
+        func `__Tree.map(_:) with an async transform and a recursion flag`() {
+            Self.record(
+                "__Tree.map(_: ([Key], Value) async throws(E) -> (U, recursivelyApply: Bool))",
+                expected: 30
+            ) { () async in
                 Benchmark.consume(
                     await Self.keyed.map { path, value async in (path.count + value, recursivelyApply: false) }
                 )
@@ -223,10 +246,22 @@
         }
 
         @Test
-        func `__Tree.compactMap(_:)`() {
-            Self.record("__Tree.compactMap(_:)", expected: 47) {
+        func `__Tree.compactMap(_:) of a value`() {
+            Self.record("__Tree.compactMap(_: (Value) -> U?)", expected: 21) {
                 Benchmark.consume(Self.keyed.compactMap { $0 == 2 ? nil : $0 })
+            }
+        }
+
+        @Test
+        func `__Tree.compactMap(_:) of a path and a value`() {
+            Self.record("__Tree.compactMap(_: ([Key], Value) throws(E) -> U?)", expected: 14) {
                 Benchmark.consume(Self.keyed.compactMap { path, value in path.isEmpty ? value : nil })
+            }
+        }
+
+        @Test
+        func `__Tree.compactMap(_:) with a recursion flag`() {
+            Self.record("__Tree.compactMap(_: ([Key], Value) throws(E) -> (U, recursivelyApply: Bool)?)", expected: 13) {
                 Benchmark.consume(
                     Self.keyed.compactMap { path, value in
                         path.isEmpty ? (value, recursivelyApply: false) : nil
@@ -237,8 +272,17 @@
 
         @Test
         func `__Tree.compactMap(_:) with an async transform`() {
-            Self.record("__Tree.compactMap(_:)", expected: 47) { () async in
+            Self.record("__Tree.compactMap(_: ([Key], Value) async throws(E) -> U?)", expected: 13) { () async in
                 Benchmark.consume(await Self.keyed.compactMap { path, value async in path.isEmpty ? value : nil })
+            }
+        }
+
+        @Test
+        func `__Tree.compactMap(_:) with an async transform and a recursion flag`() {
+            Self.record(
+                "__Tree.compactMap(_: ([Key], Value) async throws(E) -> (U, recursivelyApply: Bool)?)",
+                expected: 13
+            ) { () async in
                 Benchmark.consume(
                     await Self.keyed.compactMap { path, value async in
                         path.isEmpty ? (value, recursivelyApply: false) : nil

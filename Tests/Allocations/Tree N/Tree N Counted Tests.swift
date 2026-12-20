@@ -26,7 +26,7 @@
         @Test
         func `__Tree.init(minimumCapacity:) of a binary tree`() {
             let capacity = Self.capacity
-            Self.record("__Tree.init(minimumCapacity:)", expected: 4) {
+            Self.record("__Tree.init(minimumCapacity: Index::Index<Element>.Count)", expected: 4) {
                 Benchmark.consume(Binary(minimumCapacity: capacity))
             }
         }
@@ -39,7 +39,7 @@
         @Test
         func `__TreeColumn.N.init(minimumCapacity:)`() {
             let capacity = Self.capacity
-            Self.record("__TreeColumn.N.init(minimumCapacity:)", expected: 4) {
+            Self.record("__TreeColumn.N.init(minimumCapacity: Index<Element>.Count)", expected: 4) {
                 Benchmark.consume(__TreeColumn.N<Int, 2>(minimumCapacity: capacity))
             }
         }
@@ -139,7 +139,7 @@
         @Test
         func `__TreeInsertPosition.left(of:)`() {
             let root = Self.binaryRoot
-            Self.record("__TreeInsertPosition.left(of:)", expected: 0) {
+            Self.record("__TreeInsertPosition.left(of: __TreePosition)", expected: 0) {
                 Benchmark.consume(__TreeInsertPosition<__TreeNChildSlot<2>>.left(of: root))
                 Benchmark.consume(__TreeInsertPosition<__TreeNChildSlot<3>>.left(of: root))
             }
@@ -156,7 +156,7 @@
         @Test
         func `__TreeInsertPosition.right(of:)`() {
             let root = Self.binaryRoot
-            Self.record("__TreeInsertPosition.right(of:)", expected: 0) {
+            Self.record("__TreeInsertPosition.right(of: __TreePosition)", expected: 0) {
                 Benchmark.consume(__TreeInsertPosition<__TreeNChildSlot<2>>.right(of: root))
                 Benchmark.consume(__TreeInsertPosition<__TreeNChildSlot<3>>.right(of: root))
             }
@@ -340,12 +340,25 @@
         }
 
         @Test
-        func `__TreeNNested.Builder.buildExpression(_:)`() {
+        func `__TreeNNested.Builder.buildExpression(_:) of a node`() {
             let node = Node(1)
-            let nodes = [Node(2)]
-            Self.record("__TreeNNested.Builder.buildExpression(_:)", expected: 0) {
+            Self.record("__TreeNNested.Builder.buildExpression(_: Node)", expected: 0) {
                 Benchmark.consume(__TreeNNested<Int>.Builder.buildExpression(node))
+            }
+        }
+
+        @Test
+        func `__TreeNNested.Builder.buildExpression(_:) of nodes`() {
+            let nodes = [Node(2)]
+            Self.record("__TreeNNested.Builder.buildExpression(_: [Node])", expected: 0) {
                 Benchmark.consume(__TreeNNested<Int>.Builder.buildExpression(nodes))
+            }
+        }
+
+        @Test
+        func `__TreeNNested.Builder.buildExpression(_:) of an optional node`() {
+            let node = Node(1)
+            Self.record("__TreeNNested.Builder.buildExpression(_: Node?)", expected: 0) {
                 Benchmark.consume(__TreeNNested<Int>.Builder.buildExpression(Optional(node)))
             }
         }
@@ -360,8 +373,14 @@
         @Test
         func `__TreeNNested.Builder.buildPartialBlock(first:)`() {
             let nodes = [Node(1)]
-            Self.record("__TreeNNested.Builder.buildPartialBlock(first:)", expected: 0) {
+            Self.record("__TreeNNested.Builder.buildPartialBlock(first: [Node])", expected: 0) {
                 Benchmark.consume(__TreeNNested<Int>.Builder.buildPartialBlock(first: nodes))
+            }
+        }
+
+        @Test
+        func `__TreeNNested.Builder.buildPartialBlock(first:) of void`() {
+            Self.record("__TreeNNested.Builder.buildPartialBlock(first: Void)", expected: 0) {
                 Benchmark.consume(__TreeNNested<Int>.Builder.buildPartialBlock(first: ()))
             }
         }
