@@ -794,7 +794,7 @@
 
     extension `Tree.Keyed Tests`.Integration {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `forEach async visits all nodes with correct key paths`() async throws {
             let tree = try makeGraphParityTree()
             var visited: [([String], Int)] = []
@@ -809,7 +809,7 @@
             #expect(visited[4].0 == ["b"] && visited[4].1 == 2)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `map async with recursivelyApply matches sync behavior`() async throws {
             let tree = try makeGraphParityTree()
 
