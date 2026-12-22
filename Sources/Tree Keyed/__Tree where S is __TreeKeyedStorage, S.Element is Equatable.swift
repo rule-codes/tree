@@ -42,8 +42,8 @@
                     )] = [(oldRoot, newRoot, [])]
 
                 while let (oldPos, newPos, path) = pending.popLast() {
-                    let oldChildren = old.children(of: oldPos) ?? []
-                    let newChildren = new.children(of: newPos) ?? []
+                    guard let oldChildren = old.children(of: oldPos), let newChildren = new.children(of: newPos)
+                    else { continue }
 
                     for (key, oldChildPos) in oldChildren {
                         let childPath = path + [key]

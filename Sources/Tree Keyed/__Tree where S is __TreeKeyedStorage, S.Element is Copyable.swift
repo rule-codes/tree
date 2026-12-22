@@ -114,7 +114,7 @@
             at keyPath: [Key],
             intermediateValue: (Key) -> Value
         ) throws(Self.Error) -> Position {
-            precondition(!keyPath.isEmpty, "Key path must not be empty")
+            guard let terminalKey = keyPath.last else { preconditionFailure() }
 
             let rootHandle: Store.Generational.Handle
             if let existing = _rootHandle {
@@ -137,9 +137,6 @@
                 }
             }
 
-            guard let terminalKey = keyPath.last else {
-                preconditionFailure("Key path must not be empty")
-            }
             guard let existingChild = _childHandle(of: currentHandle, key: terminalKey) else {
                 let handle = _insertNode(value, parent: currentHandle)
                 _linkChild(handle, to: currentHandle, at: terminalKey)

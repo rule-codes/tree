@@ -58,11 +58,6 @@
         }
 
         @Test
-        func `__Tree.arity`() {
-            Self.record("__Tree.arity", expected: 0) { Benchmark.consume(Binary.arity) }
-        }
-
-        @Test
         func `__Tree.left(of:)`() {
             let root = Self.binaryRoot
             Self.record("__Tree.left(of:)", expected: 0) { Benchmark.consume(Self.binary.left(of: root)) }
@@ -85,13 +80,6 @@
                 var sum = 0
                 Self.binary.forEach.in { sum += $0 }
                 Benchmark.consume(sum)
-            }
-        }
-
-        @Test
-        func `__TreeNChildSlot.description`() {
-            Self.record("__TreeNChildSlot.description", expected: 0) {
-                Benchmark.consume(__TreeNChildSlot<2>.left.description)
             }
         }
 
@@ -379,13 +367,6 @@
         }
 
         @Test
-        func `__TreeNNested.Builder.buildPartialBlock(first:) of void`() {
-            Self.record("__TreeNNested.Builder.buildPartialBlock(first: Void)", expected: 0) {
-                Benchmark.consume(__TreeNNested<Int>.Builder.buildPartialBlock(first: ()))
-            }
-        }
-
-        @Test
         func `__TreeNNested.Builder.buildPartialBlock(accumulated:next:)`() {
             let first = [Node(1)]
             let next = [Node(2)]
@@ -423,14 +404,6 @@
             let components = [[Node(1)], [Node(2)]]
             Self.record("__TreeNNested.Builder.buildArray(_:)", expected: 2) {
                 Benchmark.consume(__TreeNNested<Int>.Builder.buildArray(components))
-            }
-        }
-
-        @Test
-        func `__TreeNNested.Builder.buildLimitedAvailability(_:)`() {
-            let nodes = [Node(1)]
-            Self.record("__TreeNNested.Builder.buildLimitedAvailability(_:)", expected: 0) {
-                Benchmark.consume(__TreeNNested<Int>.Builder.buildLimitedAvailability(nodes))
             }
         }
     }

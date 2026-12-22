@@ -171,6 +171,38 @@
         }
     }
 
+    extension `Tree.N<2>.Nested.Builder Tests`.`Edge Case` {
+
+        @Test(arguments: [(true, [1, 10]), (false, [1, 20])])
+        func `only the chosen branch gives a child`(_ first: Bool, _ expected: [Int]) {
+            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+                BNode(1) {
+                    if first {
+                        BNode(10)
+                    } else {
+                        BNode(20)
+                    }
+                }
+            }
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == expected)
+        }
+
+        @Test
+        func `an array and an optional give their nodes as children`() {
+            let pair = [BNode(2), BNode(3)]
+            let some: BNode? = BNode(4)
+            let none: BNode? = nil
+            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+                BNode(1) {
+                    BNode(5) { pair }
+                    none
+                    some
+                }
+            }
+            #expect(`Tree.N<2>.Nested.Builder Tests`.preOrder(tree) == [1, 5, 2, 3, 4])
+        }
+    }
+
     extension `Tree.N<2>.Nested.Builder Tests`.`Depth Coverage` {
 
         @Test

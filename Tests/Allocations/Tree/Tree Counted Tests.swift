@@ -209,11 +209,6 @@
         }
 
         @Test
-        func `__Tree.take()`() {
-            Self.record("__Tree.take()", expected: 0) { Benchmark.consume(Self.fixtureTree.take()) }
-        }
-
-        @Test
         func `__TreeProtocol.child`() {
             Self.record("__TreeProtocol.child", expected: 0) { Benchmark.consume(Self.fixtureTree.child.count(of: Self.fixtureRoot)) }
         }

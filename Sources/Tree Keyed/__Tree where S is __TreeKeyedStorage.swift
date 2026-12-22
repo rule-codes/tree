@@ -152,7 +152,10 @@
         @inlinable
         package static func _map(_ error: __TreeError, key: Key? = nil) -> __TreeKeyedError<Key> {
             switch error {
-            case .slotOccupied: return key.map { .keyOccupied($0) } ?? .invalidPosition
+            case .slotOccupied:
+                guard let key else { return .invalidPosition }
+                return .keyOccupied(key)
+
             case .rootOccupied: return .rootOccupied
             case .invalidPosition: return .invalidPosition
             case .cannotRemoveNonLeaf: return .cannotRemoveNonLeaf

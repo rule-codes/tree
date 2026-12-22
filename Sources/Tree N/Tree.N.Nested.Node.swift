@@ -20,10 +20,7 @@
             ) {
                 self.element = element
                 self.children = children()
-                precondition(
-                    self.children.count <= 2,
-                    "Tree.Binary.Nested.Node may declare at most 2 children (left, right)"
-                )
+                precondition(self.children.count <= 2)
             }
         }
     }

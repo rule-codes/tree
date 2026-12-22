@@ -27,14 +27,6 @@
             }
 
             @inlinable
-            public static func buildPartialBlock(first: Void) -> [Node] {
-                []
-            }
-
-            @inlinable
-            public static func buildPartialBlock(first: Never) -> [Node] {}
-
-            @inlinable
             public static func buildPartialBlock(
                 accumulated: [Node],
                 next: [Node]
@@ -66,11 +58,6 @@
             public static func buildArray(_ components: [[Node]]) -> [Node] {
                 components.flatMap { $0 }
             }
-
-            @inlinable
-            public static func buildLimitedAvailability(_ component: [Node]) -> [Node] {
-                component
-            }
         }
     }
 
@@ -82,10 +69,7 @@
             @__TreeNNested<Element>.Builder _ builder: () -> [__TreeNNested<Element>.Node]
         ) where S == __TreeColumn.N<Element, 2> {
             let roots = builder()
-            precondition(
-                roots.count <= 1,
-                "Tree.Binary.Nested builder must declare at most 1 root node"
-            )
+            precondition(roots.count <= 1)
             self.init()
             guard let root = roots.first else { return }
 
@@ -93,7 +77,7 @@
             do throws(Position.Error) {
                 rootPos = try self.insert(root.element, at: .root)
             } catch {
-                preconditionFailure("Inserting a builder node into a fresh tree cannot fail: \(error)")
+                preconditionFailure()
             }
             Self._insertChildren(root.children, parent: rootPos, into: &self)
         }
@@ -111,7 +95,7 @@
                 do throws(Position.Error) {
                     leftPos = try tree.insert(leftNode.element, at: .left(of: parent))
                 } catch {
-                    preconditionFailure("Inserting a builder node into a fresh tree cannot fail: \(error)")
+                    preconditionFailure()
                 }
                 _insertChildren(leftNode.children, parent: leftPos, into: &tree)
             }
@@ -122,7 +106,7 @@
                 do throws(Position.Error) {
                     rightPos = try tree.insert(rightNode.element, at: .right(of: parent))
                 } catch {
-                    preconditionFailure("Inserting a builder node into a fresh tree cannot fail: \(error)")
+                    preconditionFailure()
                 }
                 _insertChildren(rightNode.children, parent: rightPos, into: &tree)
             }

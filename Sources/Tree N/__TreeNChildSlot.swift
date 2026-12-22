@@ -53,11 +53,4 @@
         @inlinable
         public static var southeast: Self { Self(__unchecked: 3) }
     }
-
-    extension __TreeNChildSlot: CustomStringConvertible {
-
-        public var description: String {
-            "ChildSlot(\(index))"
-        }
-    }
 #endif

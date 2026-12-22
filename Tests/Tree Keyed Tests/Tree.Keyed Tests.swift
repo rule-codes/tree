@@ -898,6 +898,33 @@
         }
 
         @Test
+        func `subscripts take a key path as separate keys`() throws {
+            var sparse = __Tree<__TreeColumn.Keyed<Int?, String>>()
+            sparse["a", "b"] = 42
+            #expect(sparse["a", "b"] == 42)
+            #expect(sparse[["a", "b"]] == 42)
+
+            let dense = try makeGraphParityTree()
+            #expect(dense["a", "x"] == 10)
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `async map and compactMap give what the sync ones give`() async throws {
+            let tree = try makeGraphParityTree()
+
+            let mapped = await tree.map { (path: [String], value: Int) async -> Int in value + path.count }
+            let mappedSync = tree.map { (path: [String], value: Int) -> Int in value + path.count }
+            #expect(try #require(mapped.value(at: ["a", "x"])) == 12)
+            #expect(__Tree<__TreeColumn.Keyed<Int, String>>.diff(from: mapped, to: mappedSync).operations.isEmpty)
+
+            let kept = await tree.compactMap { (path: [String], value: Int) async -> Int? in path == ["a"] ? nil : value }
+            let keptSync = tree.compactMap { (path: [String], value: Int) -> Int? in path == ["a"] ? nil : value }
+            #expect(kept.value(at: ["a", "x"]) == nil)
+            #expect(kept.count < tree.count)
+            #expect(__Tree<__TreeColumn.Keyed<Int, String>>.diff(from: kept, to: keptSync).operations.isEmpty)
+        }
+
+        @Test
         func `subtree extracts standalone copy of subtree`() throws {
             let tree = try makeGraphParityTree()
 

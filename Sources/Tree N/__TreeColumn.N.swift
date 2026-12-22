@@ -151,10 +151,7 @@
         }
     }
 
-    extension __TreeColumn.N: __TreeNStorage where Element: ~Copyable {
-        @inlinable
-        public static var _arity: Int { n }
-    }
+    extension __TreeColumn.N: __TreeNStorage where Element: ~Copyable {}
 
     extension __TreeColumn.N: Copyable where Element: Copyable {}
 

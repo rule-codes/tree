@@ -14,14 +14,6 @@ public struct __Tree<S: ~Copyable> {
 extension __Tree where S: ~Copyable {
 
     @inlinable
-    public consuming func take() -> S {
-        storage
-    }
-}
-
-extension __Tree where S: ~Copyable {
-
-    @inlinable
     public var _storage: S {
         _read { yield storage }
         _modify { yield &storage }

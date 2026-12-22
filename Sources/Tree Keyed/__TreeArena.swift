@@ -84,7 +84,7 @@
         @inlinable
         mutating func removeNode(_ handle: Store.Generational.Handle) -> Element {
             guard let node = _column.modify({ $0.remove(handle) }) else {
-                preconditionFailure("__TreeArena: live handle failed to resolve on removal")
+                preconditionFailure()
             }
             return node.element
         }

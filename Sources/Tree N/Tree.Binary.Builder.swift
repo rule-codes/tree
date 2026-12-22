@@ -31,14 +31,6 @@
         }
 
         @inlinable
-        public static func buildPartialBlock(first: Void) -> [Element] {
-            []
-        }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> [Element] {}
-
-        @inlinable
         public static func buildPartialBlock(
             accumulated: consuming [Element],
             next: [Element]
@@ -71,11 +63,6 @@
         public static func buildArray(_ components: [[Element]]) -> [Element] {
             components.flatMap { $0 }
         }
-
-        @inlinable
-        public static func buildLimitedAvailability(_ component: [Element]) -> [Element] {
-            component
-        }
     }
 
     extension __Tree where S: __TreeNStorage, S.Address == __TreeNChildSlot<2>, S.Element: Copyable {
@@ -98,7 +85,7 @@
             do throws(Position.Error) {
                 try positions.append(self.insert(elements[0], at: .root))
             } catch {
-                preconditionFailure("Inserting a builder element into a fresh tree cannot fail: \(error)")
+                preconditionFailure()
             }
 
             var i = 1
@@ -111,7 +98,7 @@
                     do throws(Position.Error) {
                         try positions.append(self.insert(elements[i], at: .left(of: parent)))
                     } catch {
-                        preconditionFailure("Inserting a builder element into a fresh tree cannot fail: \(error)")
+                        preconditionFailure()
                     }
                     i += 1
                 }
@@ -121,7 +108,7 @@
                     do throws(Position.Error) {
                         try positions.append(self.insert(elements[i], at: .right(of: parent)))
                     } catch {
-                        preconditionFailure("Inserting a builder element into a fresh tree cannot fail: \(error)")
+                        preconditionFailure()
                     }
                     i += 1
                 }

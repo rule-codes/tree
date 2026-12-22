@@ -179,6 +179,25 @@
         }
     }
 
+    extension `Tree.Binary.Builder Tests`.`Edge Case` {
+
+        @Test(arguments: [(true, [1, 2, 7, 8]), (false, [1, 3, 7, 8])])
+        func `the chosen branch and a sequence give their elements in order`(_ first: Bool, _ expected: [Int]) {
+            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+                1
+                if first {
+                    2
+                } else {
+                    3
+                }
+                7..<9
+            }
+            var values: [Int] = []
+            tree.forEach.level { values.append($0) }
+            #expect(values == expected)
+        }
+    }
+
     extension `Tree.Binary.Builder Tests`.Integration {
 
         @Test

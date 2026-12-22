@@ -9,18 +9,9 @@
 
         public typealias Order = __TreeNOrder
 
-        @inlinable
-        public static var arity: Int { S._arity }
-
         @usableFromInline
         var _rootHandle: Store.Generational.Handle? {
             @inlinable get { _storage._rootHandle }
-            @inlinable set { _storage._rootHandle = newValue }
-        }
-
-        @inlinable
-        package func _parentHandle(of handle: Store.Generational.Handle) -> Store.Generational.Handle? {
-            _storage._parentHandle(of: handle)
         }
 
         @inlinable
