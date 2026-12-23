@@ -24,4 +24,8 @@
             }
         }
     }
+
+    extension __TreeNNested.Node: Swift.Sendable where Element: Swift.Sendable {}
+    extension __TreeNNested.Node: Swift.Equatable where Element: Swift.Equatable {}
+    extension __TreeNNested.Node: Swift.Hashable where Element: Swift.Hashable {}
 #endif
