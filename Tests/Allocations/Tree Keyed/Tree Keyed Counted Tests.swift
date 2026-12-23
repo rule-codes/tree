@@ -56,6 +56,13 @@
         }
 
         @Test
+        func `__TreeColumn.Keyed.init() of hashable keys`() {
+            Self.record("__TreeColumn.Keyed.init() where Key: Hashable", expected: 4) {
+                Benchmark.consume(__TreeColumn.Keyed<Int, Int>())
+            }
+        }
+
+        @Test
         func `__TreeColumn.Keyed.init(minimumCapacity:)`() {
             let capacity = Self.capacity
             Self.record("__TreeColumn.Keyed.init(minimumCapacity: Index<Element>.Count)", expected: 4) {

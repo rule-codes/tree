@@ -37,6 +37,11 @@
         }
 
         @Test
+        func `__TreeColumn.N.init() of two children`() {
+            Self.record("__TreeColumn.N.init() where n == 2", expected: 4) { Benchmark.consume(__TreeColumn.N<Int, 2>()) }
+        }
+
+        @Test
         func `__TreeColumn.N.init(minimumCapacity:)`() {
             let capacity = Self.capacity
             Self.record("__TreeColumn.N.init(minimumCapacity: Index<Element>.Count)", expected: 4) {
