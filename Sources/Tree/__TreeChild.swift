@@ -1,6 +1,6 @@
 public import Index
 public import Property
-internal import Storage
+public import Storage
 public import Store
 
 public enum __TreeChild {}

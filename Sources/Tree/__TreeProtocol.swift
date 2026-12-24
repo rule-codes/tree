@@ -1,5 +1,5 @@
 public import Index
-internal import Storage
+public import Storage
 public import Store
 
 public protocol __TreeProtocol: ~Copyable {
