@@ -87,6 +87,7 @@ let package = Package(
                 .product(name: "Memory Small", package: "memory"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Buffer Ring", package: "buffer"),
+                .product(name: "Buffer Sharing", package: "buffer"),
             ]
         ),
         .testTarget(

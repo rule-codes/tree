@@ -55,7 +55,7 @@
 
         @inlinable
         public func _liveHandle(_ position: __TreePosition) -> Store.Generational.Handle? {
-            _arena.liveHandle(position)
+            _arena.handle(at: position)
         }
 
         @inlinable
@@ -63,12 +63,12 @@
             _ element: consuming Element,
             parent: Store.Generational.Handle?
         ) -> Store.Generational.Handle {
-            _arena.insertNode(element, links: __TreeKeyedLinks<Key>(), parent: parent)
+            _arena.insert(element, links: __TreeKeyedLinks<Key>(), parent: parent)
         }
 
         @inlinable
         public mutating func _removeNode(_ handle: Store.Generational.Handle) -> Element {
-            _arena.removeNode(handle)
+            _arena.remove(handle)
         }
 
         @inlinable
@@ -76,7 +76,7 @@
 
         @inlinable
         public func _parentHandle(of handle: Store.Generational.Handle) -> Store.Generational.Handle? {
-            _arena.parentHandle(of: handle)
+            _arena.parent(of: handle)
         }
 
         @inlinable
@@ -92,7 +92,7 @@
             at handle: Store.Generational.Handle,
             _ body: (inout Element) -> R
         ) -> R {
-            _arena.withElementMut(at: handle, body)
+            _arena.withElement(mutatingAt: handle, body)
         }
 
         @inlinable
@@ -100,7 +100,7 @@
             at handle: Store.Generational.Handle,
             address: Key
         ) -> Store.Generational.Handle? {
-            _arena.withLinks(at: handle) { $0.children.peek(forKey: address) { $0 } }
+            _arena.links(at: handle) { $0.children.peek(forKey: address) { $0 } }
         }
 
         @inlinable
@@ -108,7 +108,7 @@
             to parent: Store.Generational.Handle,
             at address: Key
         ) throws(__TreePosition.Error) {
-            let occupied = _arena.withLinks(at: parent) { $0.children.contains(key: address) }
+            let occupied = _arena.links(at: parent) { $0.children.contains(key: address) }
             if occupied { throw .slotOccupied }
         }
 
@@ -118,8 +118,8 @@
             to parent: Store.Generational.Handle,
             at address: Key
         ) {
-            _arena.withLinksMut(at: parent) { _ = $0.children.insert(key: address, value: child) }
-            _arena.withLinksMut(at: child) { $0.parentKey = address }
+            _arena.links(mutatingAt: parent) { _ = $0.children.insert(key: address, value: child) }
+            _arena.links(mutatingAt: child) { $0.parentKey = address }
         }
 
         @inlinable
@@ -127,13 +127,13 @@
             _ child: Store.Generational.Handle,
             from parent: Store.Generational.Handle
         ) {
-            guard let key = _arena.withLinks(at: child, { $0.parentKey }) else { return }
-            _arena.withLinksMut(at: parent) { _ = $0.children.remove(forKey: key) }
+            guard let key = _arena.links(at: child, { $0.parentKey }) else { return }
+            _arena.links(mutatingAt: parent) { _ = $0.children.remove(forKey: key) }
         }
 
         @inlinable
         public func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count {
-            _arena.withLinks(at: handle) { $0.children.count }.retag(Element.self)
+            _arena.links(at: handle) { $0.children.count }.retag(Element.self)
         }
 
         @inlinable
@@ -141,7 +141,7 @@
             at handle: Store.Generational.Handle,
             _ body: (Store.Generational.Handle) -> Void
         ) {
-            _arena.withLinks(at: handle) { links in
+            _arena.links(at: handle) { links in
                 links.children.forEach { _, child in body(child) }
             }
         }
@@ -151,14 +151,14 @@
 
         @inlinable
         public func _parentKey(of handle: Store.Generational.Handle) -> Key? {
-            _arena.withLinks(at: handle) { $0.parentKey }
+            _arena.links(at: handle) { $0.parentKey }
         }
 
         @inlinable
         public func _children(
             of handle: Store.Generational.Handle
         ) -> [(key: Key, handle: Store.Generational.Handle)] {
-            _arena.withLinks(at: handle) { links in
+            _arena.links(at: handle) { links in
                 var out: [(key: Key, handle: Store.Generational.Handle)] = []
                 links.children.forEach { key, child in out.append((key, child)) }
                 return out

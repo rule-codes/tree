@@ -48,7 +48,7 @@
 
         @inlinable
         public func _liveHandle(_ position: __TreePosition) -> Store.Generational.Handle? {
-            _arena.liveHandle(position)
+            _arena.handle(at: position)
         }
 
         @inlinable
@@ -56,7 +56,7 @@
             _ element: consuming Element,
             parent: Store.Generational.Handle?
         ) -> Store.Generational.Handle {
-            _arena.insertNode(
+            _arena.insert(
                 element,
                 links: InlineArray<n, Store.Generational.Handle?>(repeating: nil),
                 parent: parent
@@ -65,7 +65,7 @@
 
         @inlinable
         public mutating func _removeNode(_ handle: Store.Generational.Handle) -> Element {
-            _arena.removeNode(handle)
+            _arena.remove(handle)
         }
 
         @inlinable
@@ -73,7 +73,7 @@
 
         @inlinable
         public func _parentHandle(of handle: Store.Generational.Handle) -> Store.Generational.Handle? {
-            _arena.parentHandle(of: handle)
+            _arena.parent(of: handle)
         }
 
         @inlinable
@@ -89,7 +89,7 @@
             at handle: Store.Generational.Handle,
             _ body: (inout Element) -> R
         ) -> R {
-            _arena.withElementMut(at: handle, body)
+            _arena.withElement(mutatingAt: handle, body)
         }
 
         @inlinable
@@ -97,7 +97,7 @@
             at handle: Store.Generational.Handle,
             address: __TreeNChildSlot<n>
         ) -> Store.Generational.Handle? {
-            _arena.withLinks(at: handle) { $0[address.index] }
+            _arena.links(at: handle) { $0[address.index] }
         }
 
         @inlinable
@@ -105,7 +105,7 @@
             to parent: Store.Generational.Handle,
             at address: __TreeNChildSlot<n>
         ) throws(__TreePosition.Error) {
-            let occupied = _arena.withLinks(at: parent) { $0[address.index] != nil }
+            let occupied = _arena.links(at: parent) { $0[address.index] != nil }
             if occupied { throw .slotOccupied }
         }
 
@@ -115,7 +115,7 @@
             to parent: Store.Generational.Handle,
             at address: __TreeNChildSlot<n>
         ) {
-            _arena.withLinksMut(at: parent) { $0[address.index] = child }
+            _arena.links(mutatingAt: parent) { $0[address.index] = child }
         }
 
         @inlinable
@@ -123,7 +123,7 @@
             _ child: Store.Generational.Handle,
             from parent: Store.Generational.Handle
         ) {
-            _arena.withLinksMut(at: parent) { links in
+            _arena.links(mutatingAt: parent) { links in
                 if let slot = links.indices.first(where: { links[$0] == child }) {
                     links[slot] = nil
                 }
@@ -132,7 +132,7 @@
 
         @inlinable
         public func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count {
-            _arena.withLinks(at: handle) { links in
+            _arena.links(at: handle) { links in
                 let occupied = links.indices.count { links[$0] != nil }
                 return Index<Element>.Count(UInt(occupied))
             }
@@ -143,7 +143,7 @@
             at handle: Store.Generational.Handle,
             _ body: (Store.Generational.Handle) -> Void
         ) {
-            _arena.withLinks(at: handle) { links in
+            _arena.links(at: handle) { links in
                 for slot in 0..<n {
                     if let child = links[slot] { body(child) }
                 }
