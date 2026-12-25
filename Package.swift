@@ -161,7 +161,7 @@ let package = Package(
                 .target(name: "Tree N"),
                 .product(name: "Index Test Support", package: "index", condition: .when(traits: ["Sequence"])),
                 .product(name: "Array", package: "array", condition: .when(traits: ["Sequence"])),
-                .product(name: "Buffer", package: "buffer"),
+                .product(name: "Buffer", package: "buffer", condition: .when(traits: ["Sequence"])),
                 .product(name: "Sequence", package: "sequence", condition: .when(traits: ["Sequence"])),
             ],
             path: "Tests/Tree N Tests"
