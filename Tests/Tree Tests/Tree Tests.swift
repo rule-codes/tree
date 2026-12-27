@@ -1,3 +1,4 @@
+import Index
 import Tagged
 import Testing
 import Tree
@@ -213,5 +214,12 @@ extension `Tree Tests`.Unit {
 
         let _: Tree<MoveOnly>.Position = root
         let _: Tree<MoveOnly>.Error? = nil
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an arena whose nodes do not fit in the address space is refused`() async {
+        await #expect(processExitsWith: .failure) {
+            _ = __TreeArena<Int, Int>(minimumCapacity: Index<Int>.Count(UInt(Int.max))).count
+        }
     }
 }

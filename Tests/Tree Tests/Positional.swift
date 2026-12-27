@@ -37,22 +37,22 @@ extension Positional {
         var _column: Buffer<Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>>.Shared
         var rootHandle: Store::Store.Generational.Handle?
         init() {
-            self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
+            self._column = .init(try! Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>(slotCapacity: 1))
             self.rootHandle = nil
         }
         init() where Element: Copyable, ChildLinks: Copyable {
-            self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: 1))
+            self._column = .init(try! Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>(slotCapacity: 1))
             self.rootHandle = nil
         }
         init(minimumCapacity: Index<Element>.Count) {
             let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-            self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
+            self._column = .init(try! Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>(slotCapacity: slots))
             self.rootHandle = nil
         }
         init(minimumCapacity: Index<Element>.Count)
         where Element: Copyable, ChildLinks: Copyable {
             let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-            self._column = .init(Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>.create(slotCapacity: slots))
+            self._column = .init(try! Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>(slotCapacity: slots))
             self.rootHandle = nil
         }
     }
@@ -81,7 +81,7 @@ extension Positional.Arena where Element: ~Copyable {
         ) { column, node -> Store::Store.Generational.Handle in
             if column.count == column.capacity {
                 let doubled = Index<Slot>.Count(UInt(2 &* Int(bitPattern: column.capacity)))
-                column.reserve(minimum: doubled)
+                try! column.reserve(minimum: doubled)
             }
             return column.insert(node)
         }
