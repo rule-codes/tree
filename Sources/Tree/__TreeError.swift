@@ -10,4 +10,6 @@ public enum __TreeError: Swift::Error, Sendable, Equatable {
     case childIndexOutOfBounds
 
     case cannotRemoveNonLeaf
+
+    case invalidCapacity
 }

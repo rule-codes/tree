@@ -20,7 +20,6 @@
             ) {
                 self.element = element
                 self.children = children()
-                precondition(self.children.count <= 2)
             }
         }
     }

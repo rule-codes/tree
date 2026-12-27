@@ -10,14 +10,11 @@
     ) -> __Tree<__TreeColumn.Keyed<(A, B), Key>> {
         var result = __Tree<__TreeColumn.Keyed<(A, B), Key>>()
 
-        guard let lhsRoot = lhs._rootHandle, let rhsRoot = rhs._rootHandle else {
-            return result
-        }
+        guard let lhsRoot = lhs._rootHandle, let rhsRoot = rhs._rootHandle,
+            let lhsValue = lhs._value(of: lhsRoot), let rhsValue = rhs._value(of: rhsRoot)
+        else { return result }
 
-        let rootDest = result._insertNode(
-            (lhs._value(of: lhsRoot), rhs._value(of: rhsRoot)),
-            parent: nil
-        )
+        let rootDest = result._insertNode((lhsValue, rhsValue), parent: nil)
         result._rootHandle = rootDest
 
         var pending = Stack<
@@ -32,14 +29,11 @@
         while let (lhsHandle, rhsHandle, destParentHandle) = pending.pop() {
 
             for (key, lhsChild) in lhs._children(of: lhsHandle) {
-                guard let rhsChild = rhs._childHandle(of: rhsHandle, key: key) else { continue }
+                guard let rhsChild = rhs._childHandle(of: rhsHandle, key: key),
+                    let lhsValue = lhs._value(of: lhsChild), let rhsValue = rhs._value(of: rhsChild)
+                else { continue }
 
-                let childDest = result._insertNode(
-                    (lhs._value(of: lhsChild), rhs._value(of: rhsChild)),
-                    parent: destParentHandle
-                )
-                result._linkChild(childDest, to: destParentHandle, at: key)
-
+                let childDest = result._insertChild((lhsValue, rhsValue), of: destParentHandle, at: key)
                 pending.push((lhsChild, rhsChild, childDest))
             }
         }

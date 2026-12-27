@@ -37,8 +37,8 @@
     extension `Tree.N<2>.Nested.Builder Tests`.Unit {
 
         @Test
-        func `Single leaf node`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `Single leaf node`() throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(42)
             }
             #expect(tree.count == 1)
@@ -46,8 +46,8 @@
         }
 
         @Test
-        func `Root with both children`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `Root with both children`() throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(2)
                     BNode(3)
@@ -60,8 +60,8 @@
         }
 
         @Test
-        func `Three-level complete tree`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `Three-level complete tree`() throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(2) {
                         BNode(4)
@@ -83,8 +83,8 @@
     extension `Tree.N<2>.Nested.Builder Tests`.Sparse {
 
         @Test
-        func `Root with left child only`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `Root with left child only`() throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(2)
                 }
@@ -94,8 +94,8 @@
         }
 
         @Test
-        func `Asymmetric tree - left subtree deeper than right`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `Asymmetric tree - left subtree deeper than right`() throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(2) {
                         BNode(4) {
@@ -110,8 +110,8 @@
         }
 
         @Test
-        func `Left-skewed tree (linked-list shape)`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `Left-skewed tree (linked-list shape)`() throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(2) {
                         BNode(3) {
@@ -127,9 +127,9 @@
     extension `Tree.N<2>.Nested.Builder Tests`.`Edge Case` {
 
         @Test
-        func `Conditional child include`() {
+        func `Conditional child include`() throws {
             let include = true
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(2)
                     if include {
@@ -141,9 +141,9 @@
         }
 
         @Test
-        func `Conditional child exclude`() {
+        func `Conditional child exclude`() throws {
             let include = false
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(2)
                     if include {
@@ -156,9 +156,9 @@
         }
 
         @Test
-        func `If-else child branch`() {
+        func `If-else child branch`() throws {
             let condition = true
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     if condition {
                         BNode(10)
@@ -174,8 +174,8 @@
     extension `Tree.N<2>.Nested.Builder Tests`.`Edge Case` {
 
         @Test(arguments: [(true, [1, 10]), (false, [1, 20])])
-        func `only the chosen branch gives a child`(_ first: Bool, _ expected: [Int]) {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `only the chosen branch gives a child`(_ first: Bool, _ expected: [Int]) throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     if first {
                         BNode(10)
@@ -188,11 +188,11 @@
         }
 
         @Test
-        func `an array and an optional give their nodes as children`() {
+        func `an array and an optional give their nodes as children`() throws {
             let pair = [BNode(2), BNode(3)]
             let some: BNode? = BNode(4)
             let none: BNode? = nil
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(5) { pair }
                     none
@@ -206,8 +206,8 @@
     extension `Tree.N<2>.Nested.Builder Tests`.`Depth Coverage` {
 
         @Test
-        func `Depth 4 tree`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `Depth 4 tree`() throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(1) {
                     BNode(2) {
                         BNode(3) {
@@ -223,8 +223,8 @@
         }
 
         @Test
-        func `Balanced depth-3 with 7 nodes`() {
-            let tree = __Tree<__TreeColumn.N<Int, 2>> {
+        func `Balanced depth-3 with 7 nodes`() throws {
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> {
                 BNode(4) {
                     BNode(2) {
                         BNode(1)
@@ -276,6 +276,41 @@
                 [BNode(2), BNode(3)],
             ])
             #expect(result.count == 3)
+        }
+    }
+
+    extension `Tree.N<2>.Nested.Builder Tests`.`Edge Case` {
+
+        @Test
+        func `no node gives an empty tree`() throws {
+            let nodes: [BNode] = []
+            let tree = try __Tree<__TreeColumn.N<Int, 2>> { nodes }
+            #expect(tree.isEmpty)
+        }
+
+        @Test
+        func `a second root is refused`() {
+            #expect(throws: __TreeError.rootOccupied) {
+                try __Tree<__TreeColumn.N<Int, 2>> {
+                    BNode(1)
+                    BNode(2)
+                }
+            }
+        }
+
+        @Test
+        func `a third child is refused at any depth`() {
+            #expect(throws: __TreeError.childIndexOutOfBounds) {
+                try __Tree<__TreeColumn.N<Int, 2>> {
+                    BNode(1) {
+                        BNode(2) {
+                            BNode(3)
+                            BNode(4)
+                            BNode(5)
+                        }
+                    }
+                }
+            }
         }
     }
 #endif

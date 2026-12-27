@@ -1,4 +1,5 @@
 #if Sequence
+    public import Store
     public import Tree
 
     @resultBuilder
@@ -77,43 +78,34 @@
             @__TreeNBuilder<Element> _ builder: () -> [Element]
         ) where S == __TreeColumn.N<Element, 2> {
             self.init()
-            let elements = builder()
-            guard !elements.isEmpty else { return }
+            var elements = builder().makeIterator()
+            guard let first = elements.next() else { return }
 
-            var positions: [__TreePosition] = []
+            let root = storage._insertNode(first, parent: nil)
+            storage._rootHandle = root
 
-            do throws(Position.Error) {
-                try positions.append(self.insert(elements[0], at: .root))
-            } catch {
-                preconditionFailure()
-            }
-
-            var i = 1
-            var parentIndex = 0
-            while i < elements.count {
-                let parent = positions[parentIndex]
-
-                if i < elements.count {
-
-                    do throws(Position.Error) {
-                        try positions.append(self.insert(elements[i], at: .left(of: parent)))
-                    } catch {
-                        preconditionFailure()
-                    }
-                    i += 1
+            var parents = [root]
+            while true {
+                var children: [Store.Generational.Handle] = []
+                for parent in parents {
+                    guard let left = elements.next() else { return }
+                    children.append(_insertChild(left, of: parent, at: .left))
+                    guard let right = elements.next() else { return }
+                    children.append(_insertChild(right, of: parent, at: .right))
                 }
-
-                if i < elements.count {
-
-                    do throws(Position.Error) {
-                        try positions.append(self.insert(elements[i], at: .right(of: parent)))
-                    } catch {
-                        preconditionFailure()
-                    }
-                    i += 1
-                }
-                parentIndex += 1
+                parents = children
             }
+        }
+
+        @inlinable
+        package mutating func _insertChild<Element>(
+            _ element: consuming Element,
+            of parent: Store.Generational.Handle,
+            at address: __TreeNChildSlot<2>
+        ) -> Store.Generational.Handle where S == __TreeColumn.N<Element, 2> {
+            let child = storage._insertNode(element, parent: parent)
+            storage._linkChild(child, to: parent, at: address)
+            return child
         }
     }
 #endif

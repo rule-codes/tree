@@ -20,7 +20,7 @@ public protocol __TreeStorage: ~Copyable {
         parent: Store.Generational.Handle?
     ) -> Store.Generational.Handle
 
-    mutating func _removeNode(_ handle: Store.Generational.Handle) -> Element
+    mutating func _removeNode(_ handle: Store.Generational.Handle) -> Element?
 
     mutating func _removeAll()
 
@@ -29,12 +29,12 @@ public protocol __TreeStorage: ~Copyable {
     func _withElement<R: ~Copyable>(
         at handle: Store.Generational.Handle,
         _ body: (borrowing Element) -> R
-    ) -> R
+    ) -> R?
 
     mutating func _withElementMut<R: ~Copyable>(
         at handle: Store.Generational.Handle,
         _ body: (inout Element) -> R
-    ) -> R
+    ) -> R?
 
     func _childHandle(
         at handle: Store.Generational.Handle,
@@ -46,18 +46,19 @@ public protocol __TreeStorage: ~Copyable {
         at address: Address
     ) throws(__TreeError)
 
+    @discardableResult
     mutating func _linkChild(
         _ child: Store.Generational.Handle,
         to parent: Store.Generational.Handle,
         at address: Address
-    )
+    ) -> Bool
 
     mutating func _unlinkChild(
         _ child: Store.Generational.Handle,
         from parent: Store.Generational.Handle
     )
 
-    func _childCount(at handle: Store.Generational.Handle) -> Index::Index<Element>.Count
+    func _childCount(at handle: Store.Generational.Handle) -> Index::Index<Element>.Count?
 
     func _forEachChild(
         at handle: Store.Generational.Handle,

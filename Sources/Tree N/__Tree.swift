@@ -12,8 +12,8 @@
         @inlinable
         public init<Element: ~Copyable, let n: Int>(
             minimumCapacity: Index::Index<Element>.Count
-        ) where S == __TreeColumn.N<Element, n> {
-            self.init(storage: __TreeColumn.N<Element, n>(minimumCapacity: minimumCapacity))
+        ) throws(__TreePosition.Error) where S == __TreeColumn.N<Element, n> {
+            self.init(storage: try __TreeColumn.N<Element, n>(minimumCapacity: minimumCapacity))
         }
 
         @inlinable
@@ -24,8 +24,8 @@
         @inlinable
         public init<Element, let n: Int>(
             minimumCapacity: Index::Index<Element>.Count
-        ) where S == __TreeColumn.N<Element, n> {
-            self.init(storage: __TreeColumn.N<Element, n>(minimumCapacity: minimumCapacity))
+        ) throws(__TreePosition.Error) where S == __TreeColumn.N<Element, n> {
+            self.init(storage: try __TreeColumn.N<Element, n>(minimumCapacity: minimumCapacity))
         }
     }
 #endif

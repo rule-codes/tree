@@ -39,7 +39,7 @@
         func `__Tree.init(minimumCapacity:) of a keyed tree`() {
             let capacity = Self.capacity
             Self.record("__Tree.init(minimumCapacity: Index::Index<Element>.Count)", expected: 4) {
-                Benchmark.consume(Keyed(minimumCapacity: capacity))
+                do { Benchmark.consume(try Keyed(minimumCapacity: capacity)) } catch {}
             }
         }
 
@@ -66,7 +66,7 @@
         func `__TreeColumn.Keyed.init(minimumCapacity:)`() {
             let capacity = Self.capacity
             Self.record("__TreeColumn.Keyed.init(minimumCapacity: Index<Element>.Count)", expected: 4) {
-                Benchmark.consume(__TreeColumn.Keyed<Int, Int>(minimumCapacity: capacity))
+                do { Benchmark.consume(try __TreeColumn.Keyed<Int, Int>(minimumCapacity: capacity)) } catch {}
             }
         }
 

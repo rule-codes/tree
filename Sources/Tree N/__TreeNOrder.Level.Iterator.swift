@@ -23,7 +23,7 @@
                     Buffer<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Store.Generational.Handle>>.Ring>.Shared
                 >
 
-            @usableFromInline
+            @inlinable
             init(tree: __Tree<S>) {
                 self.tree = tree
                 self.pending = __Queue<
@@ -42,13 +42,9 @@
         public mutating func next() -> S.Element? {
             guard let handle = pending.dequeue() else { return nil }
 
-            let value = tree._value(of: handle)
-
-            for child in tree._childHandles(of: handle) {
-                pending.enqueue(child)
-            }
-
-            return value
+            let tree = tree
+            tree._forEachChild(at: handle) { pending.enqueue($0) }
+            return tree._value(of: handle)
         }
     }
 #endif

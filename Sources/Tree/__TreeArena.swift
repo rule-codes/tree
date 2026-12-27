@@ -14,28 +14,26 @@ public struct __TreeArena<Element: ~Copyable, ChildLinks>: ~Copyable {
 
     @inlinable
     public init() {
-        self._column = .init(Self._slots(1))
+        self._column = .init(Self._fitting { () throws(Memory.Pool.Error) in try .init(slotCapacity: 1) })
         self.rootHandle = nil
     }
 
     @inlinable
     public init() where Element: Copyable, ChildLinks: Copyable {
-        self._column = .init(Self._slots(1))
+        self._column = .init(Self._fitting { () throws(Memory.Pool.Error) in try .init(slotCapacity: 1) })
         self.rootHandle = nil
     }
 
     @inlinable
-    public init(minimumCapacity: Index<Element>.Count) {
-        let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-        self._column = .init(Self._slots(slots))
+    public init(minimumCapacity: Index<Element>.Count) throws(__TreePosition.Error) {
+        self._column = .init(try Self._slots(Swift::max(minimumCapacity.retag(Slot.self), 1)))
         self.rootHandle = nil
     }
 
     @inlinable
-    public init(minimumCapacity: Index<Element>.Count)
+    public init(minimumCapacity: Index<Element>.Count) throws(__TreePosition.Error)
     where Element: Copyable, ChildLinks: Copyable {
-        let slots = Index<Slot>.Count(UInt(Swift::max(Int(bitPattern: minimumCapacity), 1)))
-        self._column = .init(Self._slots(slots))
+        self._column = .init(try Self._slots(Swift::max(minimumCapacity.retag(Slot.self), 1)))
         self.rootHandle = nil
     }
 }
@@ -48,9 +46,18 @@ extension __TreeArena where Element: ~Copyable {
     @inlinable
     static func _slots(
         _ capacity: Index<Slot>.Count
-    ) -> Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot> {
+    ) throws(__TreePosition.Error) -> Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot> {
         do throws(Memory.Pool.Error) {
-            return try Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>(slotCapacity: capacity)
+            return try .init(slotCapacity: capacity)
+        } catch {
+            throw .invalidCapacity
+        }
+    }
+
+    @inlinable
+    package static func _fitting<R: ~Copyable>(_ body: () throws(Memory.Pool.Error) -> R) -> R {
+        do throws(Memory.Pool.Error) {
+            return try body()
         } catch {
             preconditionFailure("the nodes do not fit in the address space")
         }
@@ -58,28 +65,27 @@ extension __TreeArena where Element: ~Copyable {
 
     @inlinable
     static func _double(_ column: inout Storage<Memory.Allocator<Memory.Heap>.Pool>.Generational<Slot>) {
-        let doubled = Index<Slot>.Count(UInt(2 &* Int(bitPattern: column.capacity)))
-        do throws(Memory.Pool.Error) {
-            try column.reserve(minimum: doubled)
-        } catch {
-            preconditionFailure("the nodes do not fit in the address space")
-        }
+        let doubled = Index<Slot>.Count(UInt(bitPattern: 2 &* Int(bitPattern: column.capacity)))
+        _fitting { () throws(Memory.Pool.Error) in try column.reserve(minimum: doubled) }
     }
 
     @inlinable
     public var count: Index<Element>.Count {
-        Index<Element>.Count(UInt(Int(bitPattern: _column.read { $0.count })))
+        _column.read { $0.count }.retag(Element.self)
     }
 
     @inlinable
     public func handle(at position: __TreePosition) -> Store.Generational.Handle? {
-        let slot = Int(bitPattern: position.index)
-        guard
-            slot >= 0,
-            let handle = _column.read({ $0.handle(at: Index<Slot>(Ordinal(UInt(slot)))) }),
-            UInt32(truncatingIfNeeded: handle.generation) == position.token
-        else { return nil }
-        return handle
+        let handle = Store.Generational.Handle(
+            index: position.index.ordinal,
+            generation: Cardinal(UInt(bitPattern: position.token))
+        )
+        return contains(handle) ? handle : nil
+    }
+
+    @inlinable
+    public func contains(_ handle: Store.Generational.Handle) -> Bool {
+        _column.read { $0.contains(handle) }
     }
 
     @inlinable
@@ -99,10 +105,8 @@ extension __TreeArena where Element: ~Copyable {
     }
 
     @inlinable
-    public mutating func remove(_ handle: Store.Generational.Handle) -> Element {
-        guard let node = _column.modify({ $0.remove(handle) }) else {
-            preconditionFailure()
-        }
+    public mutating func remove(_ handle: Store.Generational.Handle) -> Element? {
+        guard let node = _column.modify({ $0.remove(handle) }) else { return nil }
         return node.element
     }
 
@@ -113,40 +117,58 @@ extension __TreeArena where Element: ~Copyable {
     }
 
     @inlinable
+    @inline(__always)
+    func _read<R: ~Copyable>(
+        _ handle: Store.Generational.Handle,
+        _ body: (borrowing Slot) -> R
+    ) -> R? {
+        _column.read { $0.contains(handle) ? body($0[handle]) : nil }
+    }
+
+    @inlinable
+    @inline(__always)
+    mutating func _modify<R: ~Copyable>(
+        _ handle: Store.Generational.Handle,
+        _ body: (inout Slot) -> R
+    ) -> R? {
+        _column.modify { $0.contains(handle) ? body(&$0[handle]) : nil }
+    }
+
+    @inlinable
     public func parent(of handle: Store.Generational.Handle) -> Store.Generational.Handle? {
-        _column.read { $0[handle].parentHandle }
+        _read(handle) { $0.parentHandle }.flatMap { $0 }
     }
 
     @inlinable
     public func withElement<R: ~Copyable>(
         at handle: Store.Generational.Handle,
         _ body: (borrowing Element) -> R
-    ) -> R {
-        _column.read { body($0[handle].element) }
+    ) -> R? {
+        _column.read { $0.contains(handle) ? body($0[handle].element) : nil }
     }
 
     @inlinable
     public func links<R: ~Copyable>(
         at handle: Store.Generational.Handle,
         _ body: (borrowing ChildLinks) -> R
-    ) -> R {
-        _column.read { body($0[handle].links) }
+    ) -> R? {
+        _column.read { $0.contains(handle) ? body($0[handle].links) : nil }
     }
 
     @inlinable
     public mutating func links<R: ~Copyable>(
         mutatingAt handle: Store.Generational.Handle,
         _ body: (inout ChildLinks) -> R
-    ) -> R {
-        _column.modify { body(&$0[handle].links) }
+    ) -> R? {
+        _modify(handle) { body(&$0.links) }
     }
 
     @inlinable
     public mutating func withElement<R: ~Copyable>(
         mutatingAt handle: Store.Generational.Handle,
         _ body: (inout Element) -> R
-    ) -> R {
-        _column.modify { body(&$0[handle].element) }
+    ) -> R? {
+        _modify(handle) { body(&$0.element) }
     }
 }
 

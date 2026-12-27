@@ -79,12 +79,29 @@
         }
 
         @inlinable
-        package mutating func _linkChild(
-            _ child: Store.Generational.Handle,
-            to parent: Store.Generational.Handle,
+        package mutating func _insertChild(
+            _ value: consuming Value,
+            of parent: Store.Generational.Handle,
             at key: Key
-        ) {
+        ) -> Store.Generational.Handle {
+            let child = _storage._insertNode(value, parent: parent)
             _storage._linkChild(child, to: parent, at: key)
+            return child
+        }
+    }
+
+    extension __Tree where S: __TreeKeyedStorage {
+
+        @inlinable
+        package mutating func _attach(
+            _ value: consuming Value,
+            to parent: Store.Generational.Handle?,
+            at key: Key?
+        ) -> Store.Generational.Handle {
+            if let parent, let key { return _insertChild(value, of: parent, at: key) }
+            let handle = _insertNode(value, parent: nil)
+            _rootHandle = handle
+            return handle
         }
     }
 
@@ -97,11 +114,8 @@
             var path: [Key] = []
             var current = handle
 
-            while let parentKey = _parentKey(of: current) {
+            while let parentKey = _parentKey(of: current), let parentHandle = _parentHandle(of: current) {
                 path.append(parentKey)
-                guard let parentHandle = _parentHandle(of: current) else {
-                    break
-                }
                 current = parentHandle
             }
 
@@ -159,7 +173,7 @@
             case .rootOccupied: return .rootOccupied
             case .invalidPosition: return .invalidPosition
             case .cannotRemoveNonLeaf: return .cannotRemoveNonLeaf
-            case .childIndexOutOfBounds: return .invalidPosition
+            case .childIndexOutOfBounds, .invalidCapacity: return .invalidPosition
             }
         }
     }

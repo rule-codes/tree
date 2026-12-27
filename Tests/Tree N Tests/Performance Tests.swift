@@ -331,7 +331,7 @@
                 _ nodeCount: Int,
                 minimumCapacity: Int? = nil
             ) throws -> (__Tree<__TreeColumn.N<Int, 2>>, [__TreePosition]) {
-                var tree = minimumCapacity.map { __Tree<__TreeColumn.N<Int, 2>>(minimumCapacity: .init(UInt($0))) } ?? __Tree<__TreeColumn.N<Int, 2>>()
+                var tree = try __Tree<__TreeColumn.N<Int, 2>>(minimumCapacity: .init(UInt(minimumCapacity ?? 0)))
                 var positions: [__TreePosition] = []
                 positions.reserveCapacity(nodeCount)
                 positions.append(try tree.insert(0, at: .root))

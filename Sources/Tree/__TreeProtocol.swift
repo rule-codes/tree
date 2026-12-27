@@ -19,7 +19,7 @@ public protocol __TreeProtocol: ~Copyable {
 
     func _child(of position: __TreePosition, at address: Address) -> __TreePosition?
 
-    func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count
+    func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count?
 
     func _forEachChild(
         at handle: Store.Generational.Handle,
@@ -29,7 +29,7 @@ public protocol __TreeProtocol: ~Copyable {
     func _withElement<R: ~Copyable>(
         at handle: Store.Generational.Handle,
         _ body: (borrowing Element) -> R
-    ) -> R
+    ) -> R?
 
     func _forEachPreOrder(_ body: (borrowing Element) -> Void)
 

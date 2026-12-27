@@ -20,7 +20,7 @@ public import Index
     @inlinable
     internal init(index: Int, token: Int) {
         self.init(
-            index: Index<Self>(Ordinal(UInt(index))),
+            index: Index<Self>(Ordinal(UInt(bitPattern: index))),
             token: token
         )
     }

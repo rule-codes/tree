@@ -15,7 +15,7 @@
             @usableFromInline
             var pending: Stack<Store.Generational.Handle>
 
-            @usableFromInline
+            @inlinable
             init(tree: __Tree<S>) {
                 self.tree = tree
                 self.pending = Stack<Store.Generational.Handle>()

@@ -1,4 +1,5 @@
 import Index
+import Store
 import Tagged
 import Testing
 import Tree
@@ -170,6 +171,7 @@ extension `Tree Tests`.Unit {
 
         let leafChild = tree.child.leftmost(of: root)
         let leaf = try #require(leafChild)
+        try tree.validate(leaf)
         try tree.remove(at: leaf)
 
         #expect(throws: __TreeError.self) { try tree.validate(leaf) }
@@ -215,11 +217,92 @@ extension `Tree Tests`.Unit {
         let _: Tree<MoveOnly>.Position = root
         let _: Tree<MoveOnly>.Error? = nil
     }
+}
 
-    @Test(.timeLimit(.minutes(1)))
-    func `an arena whose nodes do not fit in the address space is refused`() async {
-        await #expect(processExitsWith: .failure) {
-            _ = __TreeArena<Int, Int>(minimumCapacity: Index<Int>.Count(UInt(Int.max))).count
-        }
+extension `Tree Tests`.Unit {
+
+    @Test
+    func `removing or pruning the last node empties the tree`() throws {
+        var tree = Tree<Int>()
+        #expect(try tree.remove(at: try tree.insert(1, at: .root)) == 1)
+        #expect(tree.root == nil)
+        #expect(try tree.insert(2, at: .root) == tree.root)
+    }
+
+    @Test
+    func `height counts the levels below the root`() throws {
+        #expect(Tree<Int>().height == nil)
+        #expect(try `Tree Tests`.makeWide().height == 1)
+        #expect(try `Tree Tests`.makeNested().height == 2)
+        #expect(try `Tree Tests`.makeChain().height == 4)
+    }
+
+    @Test
+    func `a copyable tree of one element can be made with room for more`() throws {
+        var tree = try Tree<Int>(minimumCapacity: 0)
+        let root = try tree.insert(1, at: .root)
+        #expect(tree.peek(at: root) == 1)
+    }
+}
+
+extension `Tree Tests`.`Edge Case` {
+
+    @Test
+    func `an empty tree is visited in no order`() {
+        let tree = Tree<Int>()
+        #expect(`Tree Tests`.pre(tree) == [])
+        #expect(`Tree Tests`.post(tree) == [])
+        #expect(`Tree Tests`.level(tree) == [])
+    }
+
+    @Test
+    func `a removed node has no children, no parent and no element`() throws {
+        var tree = try `Tree Tests`.makeWide()
+        let root = try #require(tree.root)
+        let rightmost = tree.child.rightmost(of: root)
+        let leaf = try #require(rightmost)
+        #expect(tree.child.rightmost(of: leaf) == nil)
+        #expect(tree.isLeaf(leaf))
+        try tree.remove(at: leaf)
+
+        #expect(!tree.isLeaf(leaf))
+        #expect(tree.parent(of: leaf) == nil)
+        #expect(tree.child.count(of: leaf) == nil)
+        #expect(tree.child.at(0, of: leaf) == nil)
+        #expect(tree.child.leftmost(of: leaf) == nil)
+        #expect(tree.child.rightmost(of: leaf) == nil)
+        #expect(tree.modify(at: leaf) { $0 += 1 } == nil)
+        #expect(throws: __TreeError.invalidPosition) { try tree.insert(9, at: .child(of: leaf, at: 0)) }
+        #expect(throws: __TreeError.invalidPosition) { try tree.remove(at: leaf) }
+        #expect(throws: __TreeError.invalidPosition) { try tree.prune(at: leaf) }
+        #expect(tree.count == 5)
+    }
+
+    @Test
+    func `the handle of a removed node gives nothing`() throws {
+        var tree = try `Tree Tests`.makeWide()
+        let root = try #require(tree.root)
+        let leftmost = tree.child.leftmost(of: root)
+        let leaf = try #require(leftmost)
+        let live = tree._liveHandle(leaf)
+        let handle = try #require(live)
+        #expect(tree._withElement(at: handle) { $0 } == 1)
+        #expect(tree._childCount(at: handle) == 0)
+        try tree.remove(at: leaf)
+
+        #expect(tree._withElement(at: handle) { $0 } == nil)
+        #expect(tree._childCount(at: handle) == nil)
+        tree._forEachChild(at: handle) { _ in Issue.record("a removed node has no child") }
+        #expect(throws: __TreeError.invalidPosition) { try tree._remove(handle) }
+        #expect(tree.count == 5)
+    }
+
+    @Test
+    func `a handle past the largest index is no node`() throws {
+        let tree = try `Tree Tests`.makeNested()
+        let position = tree._position(of: Store.Generational.Handle(index: Ordinal(.max), generation: Cardinal(UInt.max)))
+        #expect(position.token == -1)
+        #expect(tree.peek(at: position) == nil)
+        #expect(tree._liveHandle(position) == nil)
     }
 }

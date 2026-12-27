@@ -63,7 +63,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     }
 
     @inlinable
-    public func _childCount(at handle: Store.Generational.Handle) -> Index::Index<S.Element>.Count {
+    public func _childCount(at handle: Store.Generational.Handle) -> Index::Index<S.Element>.Count? {
         storage._childCount(at: handle)
     }
 
@@ -101,7 +101,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     public func _withElement<R: ~Copyable>(
         at handle: Store.Generational.Handle,
         _ body: (borrowing S.Element) -> R
-    ) -> R {
+    ) -> R? {
         storage._withElement(at: handle, body)
     }
 
@@ -143,12 +143,25 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     public mutating func remove(at position: __TreePosition) throws(Position.Error) -> S.Element {
         let handle = try _decode(position)
         guard storage._childCount(at: handle) == .zero else { throw .cannotRemoveNonLeaf }
+        _detach(handle)
+        return try _remove(handle)
+    }
+
+    @inlinable
+    package mutating func _detach(_ handle: Store.Generational.Handle) {
         if let parentHandle = storage._parentHandle(of: handle) {
             storage._unlinkChild(handle, from: parentHandle)
         } else {
             storage._rootHandle = nil
         }
-        return storage._removeNode(handle)
+    }
+
+    @inlinable
+    package mutating func _remove(
+        _ handle: Store.Generational.Handle
+    ) throws(Position.Error) -> S.Element {
+        guard let element = storage._removeNode(handle) else { throw .invalidPosition }
+        return element
     }
 
     @inlinable
@@ -157,24 +170,24 @@ extension __Tree where S: __TreeStorage & ~Copyable {
     @inlinable
     public var height: Index::Index<S.Element>.Count? {
         guard let rootHandle = storage._rootHandle else { return nil }
-        var maxDepth = 0
-        var pending = Stack<(handle: Store.Generational.Handle, depth: Int)>()
+        var deepest: UInt = 0
+        var pending = Stack<(handle: Store.Generational.Handle, depth: UInt)>()
         pending.push((rootHandle, 0))
         while let (handle, depth) = pending.pop() {
-            maxDepth = Swift::max(maxDepth, depth)
-            storage._forEachChild(at: handle) { pending.push(($0, depth + 1)) }
+            deepest = Swift::max(deepest, depth)
+            storage._forEachChild(at: handle) { pending.push(($0, depth &+ 1)) }
         }
-        return Index::Index<S.Element>.Count(UInt(maxDepth))
+        return Index::Index<S.Element>.Count(deepest)
     }
 
     @inlinable
     public mutating func prune(at position: __TreePosition) throws(Position.Error) {
-        let handle = try _decode(position)
-        if let parentHandle = storage._parentHandle(of: handle) {
-            storage._unlinkChild(handle, from: parentHandle)
-        } else {
-            storage._rootHandle = nil
-        }
+        _prune(try _decode(position))
+    }
+
+    @inlinable
+    package mutating func _prune(_ handle: Store.Generational.Handle) {
+        _detach(handle)
 
         var pending = Stack<Store.Generational.Handle>()
         var output = Stack<Store.Generational.Handle>()
@@ -193,9 +206,10 @@ extension __Tree where S: __TreeStorage & ~Copyable {
         guard let rootHandle = storage._rootHandle else { return }
         var pending = Stack<Store.Generational.Handle>()
         pending.push(rootHandle)
+        var kids: [Store.Generational.Handle] = []
         while let current = pending.pop() {
-            storage._withElement(at: current) { body($0) }
-            var kids: [Store.Generational.Handle] = []
+            _ = storage._withElement(at: current) { body($0) }
+            kids.removeAll(keepingCapacity: true)
             storage._forEachChild(at: current) { kids.append($0) }
             for kid in kids.reversed() { pending.push(kid) }
         }
@@ -212,7 +226,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
             storage._forEachChild(at: current) { pending.push($0) }
         }
         while let current = output.pop() {
-            storage._withElement(at: current) { body($0) }
+            _ = storage._withElement(at: current) { body($0) }
         }
     }
 
@@ -222,7 +236,7 @@ extension __Tree where S: __TreeStorage & ~Copyable {
         var pending = Queue<Store.Generational.Handle>()
         pending.enqueue(rootHandle)
         while let current = pending.dequeue() {
-            storage._withElement(at: current) { body($0) }
+            _ = storage._withElement(at: current) { body($0) }
             storage._forEachChild(at: current) { pending.enqueue($0) }
         }
     }

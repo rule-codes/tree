@@ -16,7 +16,7 @@
             @usableFromInline
             var output: Stack<Store.Generational.Handle>
 
-            @usableFromInline
+            @inlinable
             init(tree: __Tree<S>) {
                 self.tree = tree
                 self.output = Stack<Store.Generational.Handle>()

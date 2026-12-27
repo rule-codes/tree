@@ -16,7 +16,7 @@
             pending.push((rootHandle, []))
 
             while let (handle, path) = pending.pop() {
-                try body(path, _value(of: handle))
+                if let value = _value(of: handle) { try body(path, value) }
 
                 let children = _children(of: handle)
                 for child in children.reversed() {
@@ -37,7 +37,7 @@
             pending.push((rootHandle, []))
 
             while let (handle, path) = pending.pop() {
-                try await body(path, _value(of: handle))
+                if let value = _value(of: handle) { try await body(path, value) }
 
                 let children = _children(of: handle)
                 for child in children.reversed() {
@@ -78,13 +78,13 @@
     extension __Tree where S: __TreeKeyedStorage, S.Element: Copyable {
 
         @inlinable
-        package func _value(of handle: Store.Generational.Handle) -> Value {
+        package func _value(of handle: Store.Generational.Handle) -> Value? {
             _storage._withElement(at: handle) { $0 }
         }
 
         @inlinable
         package mutating func _setValue(at handle: Store.Generational.Handle, _ value: Value) {
-            _storage._withElementMut(at: handle) { $0 = value }
+            _ = _storage._withElementMut(at: handle) { $0 = value }
         }
     }
 
@@ -114,36 +114,42 @@
             at keyPath: [Key],
             intermediateValue: (Key) -> Value
         ) throws(Self.Error) -> Position {
-            guard let terminalKey = keyPath.last else { preconditionFailure() }
+            _insert(value, at: keyPath, intermediateValue: intermediateValue)
+        }
 
-            let rootHandle: Store.Generational.Handle
-            if let existing = _rootHandle {
-                rootHandle = existing
-            } else {
-                rootHandle = _insertNode(intermediateValue(keyPath[0]), parent: nil)
-                _rootHandle = rootHandle
+        @inlinable
+        package mutating func _insert(
+            _ value: Value,
+            at keyPath: [Key],
+            intermediateValue: (Key) -> Value
+        ) -> Position {
+            guard let firstKey = keyPath.first, let terminalKey = keyPath.last else {
+                return _position(of: _setRoot(value))
             }
 
-            var currentHandle = rootHandle
-
-            for i in keyPath.indices.dropLast() {
-                let key = keyPath[i]
-                if let childHandle = _childHandle(of: currentHandle, key: key) {
-                    currentHandle = childHandle
-                } else {
-                    let handle = _insertNode(intermediateValue(key), parent: currentHandle)
-                    _linkChild(handle, to: currentHandle, at: key)
-                    currentHandle = handle
-                }
+            var current = _rootHandle ?? _setRoot(intermediateValue(firstKey))
+            for key in keyPath.dropLast() {
+                current =
+                    _childHandle(of: current, key: key)
+                    ?? _insertChild(intermediateValue(key), of: current, at: key)
             }
 
-            guard let existingChild = _childHandle(of: currentHandle, key: terminalKey) else {
-                let handle = _insertNode(value, parent: currentHandle)
-                _linkChild(handle, to: currentHandle, at: terminalKey)
-                return _position(of: handle)
+            guard let existing = _childHandle(of: current, key: terminalKey) else {
+                return _position(of: _insertChild(value, of: current, at: terminalKey))
             }
-            _setValue(at: existingChild, value)
-            return _position(of: existingChild)
+            _setValue(at: existing, value)
+            return _position(of: existing)
+        }
+
+        @inlinable
+        package mutating func _setRoot(_ value: Value) -> Store.Generational.Handle {
+            if let rootHandle = _rootHandle {
+                _setValue(at: rootHandle, value)
+                return rootHandle
+            }
+            let handle = _insertNode(value, parent: nil)
+            _rootHandle = handle
+            return handle
         }
     }
 
@@ -162,16 +168,10 @@
             >()
             pending.push((rootHandle, nil, nil))
 
-            while let (sourceHandle, destParentHandle, key) = pending.pop() {
-                let newValue = transform(_value(of: sourceHandle))
-
-                let handle = result._insertNode(newValue, parent: destParentHandle)
-
-                if let destParentHandle, let key {
-                    result._linkChild(handle, to: destParentHandle, at: key)
-                } else {
-                    result._rootHandle = handle
-                }
+            while let (sourceHandle, destParentHandle, key) = pending.pop(),
+                let value = _value(of: sourceHandle)
+            {
+                let handle = result._attach(transform(value), to: destParentHandle, at: key)
 
                 let children = _children(of: sourceHandle)
                 for child in children.reversed() {
@@ -234,21 +234,16 @@
                 if let broadcastValue = broadcast {
                     newValue = broadcastValue
                     shouldBroadcast = true
-                } else {
-                    guard let transformed = try transform(path, _value(of: sourceHandle)) else {
-                        continue
-                    }
+                } else if let value = _value(of: sourceHandle),
+                    let transformed = try transform(path, value)
+                {
                     newValue = transformed.0
                     shouldBroadcast = transformed.recursivelyApply
-                }
-
-                let handle = result._insertNode(newValue, parent: destParentHandle)
-
-                if let destParentHandle, let key {
-                    result._linkChild(handle, to: destParentHandle, at: key)
                 } else {
-                    result._rootHandle = handle
+                    continue
                 }
+
+                let handle = result._attach(newValue, to: destParentHandle, at: key)
 
                 let children = _children(of: sourceHandle)
                 for child in children.reversed() {
@@ -272,9 +267,8 @@
         @inlinable
         public func compactMap<U>(_ transform: (Value) -> U?) -> __Tree<__TreeColumn.Keyed<U, Key>> {
             var result = __Tree<__TreeColumn.Keyed<U, Key>>()
-            guard let rootHandle = _rootHandle else { return result }
-
-            guard let rootValue = transform(_value(of: rootHandle)) else { return result }
+            guard let rootHandle = _rootHandle, let rootValue = _value(of: rootHandle).flatMap(transform)
+            else { return result }
 
             let rootDest = result._insertNode(rootValue, parent: nil)
             result._rootHandle = rootDest
@@ -286,10 +280,8 @@
 
             while let (sourceHandle, destParentHandle) = pending.pop() {
                 for (childKey, childHandle) in _children(of: sourceHandle) {
-                    guard let childValue = transform(_value(of: childHandle)) else { continue }
-
-                    let childDest = result._insertNode(childValue, parent: destParentHandle)
-                    result._linkChild(childDest, to: destParentHandle, at: childKey)
+                    guard let childValue = _value(of: childHandle).flatMap(transform) else { continue }
+                    let childDest = result._insertChild(childValue, of: destParentHandle, at: childKey)
 
                     pending.push((childHandle, childDest))
                 }
@@ -353,21 +345,16 @@
                 if let broadcastValue = broadcast {
                     newValue = broadcastValue
                     shouldBroadcast = true
-                } else {
-                    guard let transformed = try await transform(path, _value(of: sourceHandle)) else {
-                        continue
-                    }
+                } else if let value = _value(of: sourceHandle),
+                    let transformed = try await transform(path, value)
+                {
                     newValue = transformed.0
                     shouldBroadcast = transformed.recursivelyApply
-                }
-
-                let handle = result._insertNode(newValue, parent: destParentHandle)
-
-                if let destParentHandle, let key {
-                    result._linkChild(handle, to: destParentHandle, at: key)
                 } else {
-                    result._rootHandle = handle
+                    continue
                 }
+
+                let handle = result._attach(newValue, to: destParentHandle, at: key)
 
                 let children = _children(of: sourceHandle)
                 for child in children.reversed() {
@@ -395,40 +382,26 @@
         public mutating func prune(where shouldRemove: (Value) -> Bool) {
             guard let rootHandle = _rootHandle else { return }
 
-            if shouldRemove(_value(of: rootHandle)) {
-
-                if let root = self.root {
-                    do throws(__TreeError) {
-                        try prune(at: root)
-                    } catch {
-
-                    }
-                }
+            if _value(of: rootHandle).map(shouldRemove) == true {
+                _prune(rootHandle)
                 return
             }
 
-            var toPrune: [(parentHandle: Store.Generational.Handle, key: Key)] = []
+            var doomed: [Store.Generational.Handle] = []
             var pending = Stack<Store.Generational.Handle>()
             pending.push(rootHandle)
 
             while let handle = pending.pop() {
-                for (childKey, childHandle) in _children(of: handle) {
-                    if shouldRemove(_value(of: childHandle)) {
-                        toPrune.append((parentHandle: handle, key: childKey))
+                for (_, childHandle) in _children(of: handle) {
+                    if _value(of: childHandle).map(shouldRemove) == true {
+                        doomed.append(childHandle)
                     } else {
                         pending.push(childHandle)
                     }
                 }
             }
 
-            for (parentHandle, key) in toPrune.reversed() {
-                guard let childHandle = _childHandle(of: parentHandle, key: key) else { continue }
-                do throws(__TreeError) {
-                    try prune(at: _position(of: childHandle))
-                } catch {
-
-                }
-            }
+            for handle in doomed.reversed() { _prune(handle) }
         }
     }
 
@@ -456,28 +429,7 @@
                 value(at: keyPath).flatMap { $0 }
             }
             set {
-
-                if keyPath.isEmpty {
-                    if root != nil {
-                        do throws(Self.Error) {
-                            try update(newValue, at: keyPath)
-                        } catch {
-
-                        }
-                    } else {
-                        do throws(Self.Error) {
-                            _ = try insert(newValue, at: Insert.Position.root)
-                        } catch {
-
-                        }
-                    }
-                } else {
-                    do throws(Self.Error) {
-                        _ = try insert(newValue, at: keyPath)
-                    } catch {
-
-                    }
-                }
+                _ = _insert(newValue, at: keyPath, intermediateValue: { _ in nil })
             }
         }
 
@@ -496,14 +448,7 @@
             _ value: U?,
             at keyPath: [Key]
         ) throws(Self.Error) -> Position where Value == U? {
-            if keyPath.isEmpty {
-                guard let root else {
-                    return try insert(value, at: Insert.Position.root)
-                }
-                try update(value, at: keyPath)
-                return root
-            }
-            return try insert(value, at: keyPath, intermediateValue: { _ in nil })
+            _insert(value, at: keyPath, intermediateValue: { _ in nil })
         }
     }
 
@@ -511,12 +456,13 @@
 
         @inlinable
         public func subtree(at keyPath: some Swift::Sequence<Key>) -> __Tree<__TreeColumn.Keyed<Value, Key>>? {
-            guard let pos = position(at: keyPath) else { return nil }
-            guard let sourceHandle = _liveHandle(pos) else { return nil }
+            guard let position = position(at: keyPath), let sourceHandle = _liveHandle(position),
+                let sourceValue = _value(of: sourceHandle)
+            else { return nil }
 
             var result = __Tree<__TreeColumn.Keyed<Value, Key>>()
 
-            let rootDest = result._insertNode(_value(of: sourceHandle), parent: nil)
+            let rootDest = result._insertNode(sourceValue, parent: nil)
             result._rootHandle = rootDest
 
             var pending = Stack<(source: Store.Generational.Handle, dest: Store.Generational.Handle)>()
@@ -524,9 +470,10 @@
 
             while let (srcHandle, dstHandle) = pending.pop() {
                 for (childKey, childHandle) in _children(of: srcHandle) {
-                    let newChild = result._insertNode(_value(of: childHandle), parent: dstHandle)
-                    result._linkChild(newChild, to: dstHandle, at: childKey)
-                    pending.push((childHandle, newChild))
+                    if let childValue = _value(of: childHandle) {
+                        let newChild = result._insertChild(childValue, of: dstHandle, at: childKey)
+                        pending.push((childHandle, newChild))
+                    }
                 }
             }
 
@@ -536,6 +483,7 @@
 
     extension __Tree where S: __TreeKeyedStorage, S.Element: Copyable {
 
+        @inlinable
         public var order: __TreeKeyedOrder.Traversal<S> {
             __TreeKeyedOrder.Traversal<S>(tree: self)
         }
@@ -575,16 +523,10 @@
         @inlinable
         public var value: Value? {
             get {
-                guard let rootHandle = _rootHandle else { return nil }
-                return _value(of: rootHandle)
+                _rootHandle.flatMap(_value(of:))
             }
             set {
-                guard let newValue else { return }
-                if let rootHandle = _rootHandle {
-                    _setValue(at: rootHandle, newValue)
-                } else {
-                    _rootHandle = _insertNode(newValue, parent: nil)
-                }
+                if let newValue { _ = _setRoot(newValue) }
             }
         }
 

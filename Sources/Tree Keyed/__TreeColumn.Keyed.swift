@@ -19,8 +19,8 @@
             public init() { _arena = __TreeArena<Element, __TreeKeyedLinks<Key>>() }
 
             @inlinable
-            public init(minimumCapacity: Index<Element>.Count) {
-                _arena = __TreeArena<Element, __TreeKeyedLinks<Key>>(minimumCapacity: minimumCapacity)
+            public init(minimumCapacity: Index<Element>.Count) throws(__TreePosition.Error) {
+                _arena = try __TreeArena<Element, __TreeKeyedLinks<Key>>(minimumCapacity: minimumCapacity)
             }
 
             @inlinable
@@ -29,8 +29,8 @@
             }
 
             @inlinable
-            public init(minimumCapacity: Index<Element>.Count) where Element: Copyable {
-                _arena = __TreeArena<Element, __TreeKeyedLinks<Key>>(minimumCapacity: minimumCapacity)
+            public init(minimumCapacity: Index<Element>.Count) throws(__TreePosition.Error) where Element: Copyable {
+                _arena = try __TreeArena<Element, __TreeKeyedLinks<Key>>(minimumCapacity: minimumCapacity)
             }
         }
     }
@@ -67,7 +67,7 @@
         }
 
         @inlinable
-        public mutating func _removeNode(_ handle: Store.Generational.Handle) -> Element {
+        public mutating func _removeNode(_ handle: Store.Generational.Handle) -> Element? {
             _arena.remove(handle)
         }
 
@@ -83,7 +83,7 @@
         public func _withElement<R: ~Copyable>(
             at handle: Store.Generational.Handle,
             _ body: (borrowing Element) -> R
-        ) -> R {
+        ) -> R? {
             _arena.withElement(at: handle, body)
         }
 
@@ -91,7 +91,7 @@
         public mutating func _withElementMut<R: ~Copyable>(
             at handle: Store.Generational.Handle,
             _ body: (inout Element) -> R
-        ) -> R {
+        ) -> R? {
             _arena.withElement(mutatingAt: handle, body)
         }
 
@@ -100,7 +100,7 @@
             at handle: Store.Generational.Handle,
             address: Key
         ) -> Store.Generational.Handle? {
-            _arena.links(at: handle) { $0.children.peek(forKey: address) { $0 } }
+            _arena.links(at: handle) { $0.children.peek(forKey: address) { $0 } }.flatMap { $0 }
         }
 
         @inlinable
@@ -108,18 +108,22 @@
             to parent: Store.Generational.Handle,
             at address: Key
         ) throws(__TreePosition.Error) {
-            let occupied = _arena.links(at: parent) { $0.children.contains(key: address) }
+            guard let occupied = _arena.links(at: parent, { $0.children.contains(key: address) }) else {
+                throw .invalidPosition
+            }
             if occupied { throw .slotOccupied }
         }
 
         @inlinable
+        @discardableResult
         public mutating func _linkChild(
             _ child: Store.Generational.Handle,
             to parent: Store.Generational.Handle,
             at address: Key
-        ) {
-            _arena.links(mutatingAt: parent) { _ = $0.children.insert(key: address, value: child) }
-            _arena.links(mutatingAt: child) { $0.parentKey = address }
+        ) -> Bool {
+            _arena.contains(parent)
+                && _arena.links(mutatingAt: child) { $0.parentKey = address } != nil
+                && _arena.links(mutatingAt: parent) { _ = $0.children.insert(key: address, value: child) } != nil
         }
 
         @inlinable
@@ -127,21 +131,22 @@
             _ child: Store.Generational.Handle,
             from parent: Store.Generational.Handle
         ) {
-            guard let key = _arena.links(at: child, { $0.parentKey }) else { return }
-            _arena.links(mutatingAt: parent) { _ = $0.children.remove(forKey: key) }
+            guard let parentKey = _arena.links(at: child, { $0.parentKey }), let key = parentKey else { return }
+            _ = _arena.links(mutatingAt: parent) { _ = $0.children.remove(forKey: key) }
         }
 
         @inlinable
-        public func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count {
-            _arena.links(at: handle) { $0.children.count }.retag(Element.self)
+        public func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count? {
+            _arena.links(at: handle) { $0.children.count.retag(Element.self) }
         }
 
         @inlinable
+        @inline(__always)
         public func _forEachChild(
             at handle: Store.Generational.Handle,
             _ body: (Store.Generational.Handle) -> Void
         ) {
-            _arena.links(at: handle) { links in
+            _ = _arena.links(at: handle) { links in
                 links.children.forEach { _, child in body(child) }
             }
         }
@@ -151,7 +156,7 @@
 
         @inlinable
         public func _parentKey(of handle: Store.Generational.Handle) -> Key? {
-            _arena.links(at: handle) { $0.parentKey }
+            _arena.links(at: handle) { $0.parentKey }.flatMap { $0 }
         }
 
         @inlinable
@@ -162,7 +167,7 @@
                 var out: [(key: Key, handle: Store.Generational.Handle)] = []
                 links.children.forEach { key, child in out.append((key, child)) }
                 return out
-            }
+            } ?? []
         }
     }
 
@@ -181,8 +186,8 @@
         @inlinable
         public init<Element: ~Copyable, Key: Swift::Hashable>(
             minimumCapacity: Index::Index<Element>.Count
-        ) where S == __TreeColumn.Keyed<Element, Key> {
-            self.init(storage: __TreeColumn.Keyed<Element, Key>(minimumCapacity: minimumCapacity))
+        ) throws(__TreePosition.Error) where S == __TreeColumn.Keyed<Element, Key> {
+            self.init(storage: try __TreeColumn.Keyed<Element, Key>(minimumCapacity: minimumCapacity))
         }
 
         @inlinable
@@ -194,8 +199,8 @@
         @inlinable
         public init<Element, Key: Swift::Hashable>(
             minimumCapacity: Index::Index<Element>.Count
-        ) where S == __TreeColumn.Keyed<Element, Key> {
-            self.init(storage: __TreeColumn.Keyed<Element, Key>(minimumCapacity: minimumCapacity))
+        ) throws(__TreePosition.Error) where S == __TreeColumn.Keyed<Element, Key> {
+            self.init(storage: try __TreeColumn.Keyed<Element, Key>(minimumCapacity: minimumCapacity))
         }
 
         @inlinable

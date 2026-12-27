@@ -1097,4 +1097,137 @@
             #expect(zipped.isEmpty)
         }
     }
+
+    extension `Tree.Keyed Tests`.`Edge Case` {
+
+        private static func deep() throws -> __Tree<__TreeColumn.Keyed<Int, String>> {
+            var tree = __Tree<__TreeColumn.Keyed<Int, String>>(rootValue: 1)
+            try tree.insert(2, at: ["a"], intermediateValue: { _ in 0 })
+            try tree.insert(3, at: ["a", "b"], intermediateValue: { _ in 0 })
+            try tree.insert(4, at: ["a", "b", "c"], intermediateValue: { _ in 0 })
+            return tree
+        }
+
+        @Test
+        func `an insert at the empty key path sets the root`() throws {
+            var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
+            let made = try tree.insert(1, at: [], intermediateValue: { _ in 0 })
+            #expect(tree.root == made)
+            #expect(tree.value == 1)
+            #expect(try tree.insert(2, at: [], intermediateValue: { _ in 0 }) == made)
+            #expect(tree.value == 2)
+            #expect(tree.count == 1)
+        }
+
+        @Test
+        func `a subscript sets the root at the empty key path again`() {
+            var tree = __Tree<__TreeColumn.Keyed<Int?, String>>()
+            tree[[] as [String]] = 1
+            tree[[] as [String]] = 2
+            #expect(tree.value == 2)
+            #expect(tree.count == 1)
+        }
+
+        @Test
+        func `an insert of an optional value makes the nodes above it without one`() throws {
+            var tree = __Tree<__TreeColumn.Keyed<Int?, String>>()
+            let made = try tree.insert(Optional(5), at: ["a", "b"])
+            #expect(tree.peek(at: made) == 5)
+            #expect(tree.count == 3)
+            #expect(tree.value == .some(nil))
+            #expect(tree.value(at: ["a"]) == .some(nil))
+        }
+
+        @Test
+        func `an insert keeps what stands on its key path`() throws {
+            var tree = try Self.deep()
+            try tree.insert(9, at: ["a", "b"], intermediateValue: { _ in 0 })
+            try tree.insert(7, at: ["x", "y"], intermediateValue: { $0 == "x" ? 5 : 6 })
+            #expect(tree.count == 6)
+            #expect(tree.values(along: ["a", "b", "c"]) == [2, 9, 4])
+            #expect(tree.values(along: ["x", "y"]) == [5, 7])
+        }
+
+        @Test
+        func `zip, compactMap and subtree reach below the first children`() throws {
+            let tree = try Self.deep()
+            #expect(zip(tree, tree).value(at: ["a", "b", "c"]).map { $0.0 + $0.1 } == 8)
+            #expect(tree.compactMap { $0 * 10 }.values(along: ["a", "b", "c"]) == [20, 30, 40])
+            #expect(tree.subtree(at: ["a"])?.values(along: ["b", "c"]) == [3, 4])
+        }
+
+        @Test
+        func `prune reaches below the first children and takes each match once`() throws {
+            var tree = try Self.deep()
+            tree.prune { $0 >= 3 }
+            #expect(tree.count == 2)
+            #expect(tree.value(at: ["a"]) == 2)
+            #expect(tree.value(at: ["a", "b"]) == nil)
+        }
+
+        @Test
+        func `an empty tree gives empty trees`() {
+            var tree = __Tree<__TreeColumn.Keyed<Int, String>>()
+            #expect(tree.map { $0 }.isEmpty)
+            #expect(tree.compactMap { Optional($0) }.isEmpty)
+            #expect(tree.compactMap { (_: [String], value: Int) in Optional(value) }.isEmpty)
+            tree.prune { _ in true }
+            #expect(tree.position(at: []) == nil)
+            #expect(tree.subtree(at: []) == nil)
+            #expect(tree.isEmpty)
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `an empty tree calls no asynchronous body`() async {
+            let tree = __Tree<__TreeColumn.Keyed<Int, String>>()
+            #expect(await tree.compactMap { (_: [String], value: Int) async in Optional(value) }.isEmpty)
+            await tree.forEach { (_: [String], _: Int) async in Issue.record("an empty tree has no element") }
+        }
+
+        @Test
+        func `setting no value leaves the root as it is`() {
+            var tree = __Tree<__TreeColumn.Keyed<Int, String>>(rootValue: 1)
+            tree.value = nil
+            #expect(tree.value == 1)
+        }
+
+        @Test
+        func `a position or key path without a node is refused`() throws {
+            var tree = try Self.deep()
+            let leaf = try #require(tree.position(at: ["a", "b", "c"]))
+            #expect(tree.key(of: leaf) == "c")
+            #expect(tree.path(to: leaf) == ["a", "b", "c"])
+            try tree.remove(at: leaf)
+
+            #expect(tree.key(of: leaf) == nil)
+            #expect(tree.path(to: leaf) == nil)
+            #expect(tree.children(of: leaf) == nil)
+            tree.children(of: leaf) { _, _ in Issue.record("a removed node has no child") }
+            #expect(throws: __TreeKeyedError<String>.self) { try tree.update(at: leaf, 5) }
+            #expect(throws: __TreeKeyedError<String>.self) { try tree.update(5, at: ["a", "b", "c"]) }
+        }
+
+        @Test
+        func `the storage of a removed node gives no key and no children`() throws {
+            var tree = try Self.deep()
+            let leaf = try #require(tree.position(at: ["a", "b", "c"]))
+            let handle = try #require(tree._liveHandle(leaf))
+            #expect(tree._storage._parentKey(of: handle) == "c")
+            try tree.remove(at: leaf)
+            #expect(tree._storage._parentKey(of: handle) == nil)
+            #expect(tree._storage._children(of: handle).isEmpty)
+        }
+
+        @Test(arguments: [
+            (__TreeError.slotOccupied, "invalid position"),
+            (.invalidPosition, "invalid position"),
+            (.childIndexOutOfBounds, "invalid position"),
+            (.invalidCapacity, "invalid position"),
+            (.rootOccupied, "root position is already occupied"),
+            (.cannotRemoveNonLeaf, "cannot remove non-leaf node; use prune instead"),
+        ])
+        func `an error of the tree keeps its meaning without a key`(_ error: __TreeError, _ text: String) {
+            #expect(__Tree<__TreeColumn.Keyed<Int, String>>._map(error).description == text)
+        }
+    }
 #endif

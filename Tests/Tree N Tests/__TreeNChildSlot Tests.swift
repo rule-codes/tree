@@ -10,6 +10,8 @@
         func `an index within the arity is a slot and one past it is none`() {
             #expect(__TreeNChildSlot<3>(2)?.index == 2)
             #expect(__TreeNChildSlot<3>(3) == nil)
+            #expect(__TreeNChildSlot<3>(0)?.index == 0)
+            #expect(__TreeNChildSlot<3>(Index(Ordinal(.max))) == nil)
         }
 
         @Test

@@ -1,4 +1,5 @@
 #if Sequence
+    public import Index
     public import Tree
 
     extension __TreeNNested {
@@ -67,48 +68,23 @@
         @_disfavoredOverload
         public init<Element>(
             @__TreeNNested<Element>.Builder _ builder: () -> [__TreeNNested<Element>.Node]
-        ) where S == __TreeColumn.N<Element, 2> {
-            let roots = builder()
-            precondition(roots.count <= 1)
+        ) throws(Position.Error) where S == __TreeColumn.N<Element, 2> {
             self.init()
-            guard let root = roots.first else { return }
-
-            let rootPos: __TreePosition
-            do throws(Position.Error) {
-                rootPos = try self.insert(root.element, at: .root)
-            } catch {
-                preconditionFailure()
+            for root in builder() {
+                try _insert(root, at: .root)
             }
-            Self._insertChildren(root.children, parent: rootPos, into: &self)
         }
 
         @inlinable
-        package static func _insertChildren<Element>(
-            _ children: [__TreeNNested<Element>.Node],
-            parent: __TreePosition,
-            into tree: inout __Tree<__TreeColumn.N<Element, 2>>
-        ) where S == __TreeColumn.N<Element, 2> {
-            if children.count >= 1 {
-                let leftNode = children[0]
-
-                let leftPos: __TreePosition
-                do throws(Position.Error) {
-                    leftPos = try tree.insert(leftNode.element, at: .left(of: parent))
-                } catch {
-                    preconditionFailure()
-                }
-                _insertChildren(leftNode.children, parent: leftPos, into: &tree)
-            }
-            if children.count >= 2 {
-                let rightNode = children[1]
-
-                let rightPos: __TreePosition
-                do throws(Position.Error) {
-                    rightPos = try tree.insert(rightNode.element, at: .right(of: parent))
-                } catch {
-                    preconditionFailure()
-                }
-                _insertChildren(rightNode.children, parent: rightPos, into: &tree)
+        package mutating func _insert<Element>(
+            _ node: __TreeNNested<Element>.Node,
+            at position: __TreeInsertPosition<__TreeNChildSlot<2>>
+        ) throws(Position.Error) where S == __TreeColumn.N<Element, 2> {
+            let parent = try insert(node.element, at: position)
+            for (offset, child) in node.children.enumerated() {
+                let index = Index<__TreeNChildSlot<2>>(Ordinal(UInt(bitPattern: offset)))
+                guard let address = __TreeNChildSlot<2>(index) else { throw .childIndexOutOfBounds }
+                try _insert(child, at: .child(of: parent, at: address))
             }
         }
     }

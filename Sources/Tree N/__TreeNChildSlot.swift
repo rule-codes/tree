@@ -8,7 +8,7 @@
         @inlinable
         public init?(_ index: Index<Self>) {
             let slot = Int(bitPattern: index)
-            guard slot < n else { return nil }
+            guard slot >= 0, slot < n else { return nil }
             self.index = slot
         }
 

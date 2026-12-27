@@ -502,4 +502,15 @@
             }
         }
     }
+
+    extension `Tree.N Tests`.`Tree.N<2>` {
+
+        @Test
+        func `an empty tree has no element in order`() {
+            let tree = __Tree<__TreeColumn.N<Int, 2>>()
+            tree.forEach.in { _ in Issue.record("an empty tree has no element") }
+            #expect(tree.order.in.collect().isEmpty)
+            #expect(tree.order.post.collect().isEmpty)
+        }
+    }
 #endif

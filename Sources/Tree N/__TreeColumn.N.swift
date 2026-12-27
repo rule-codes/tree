@@ -16,8 +16,8 @@
             }
 
             @inlinable
-            public init(minimumCapacity: Index<Element>.Count) {
-                _arena = __TreeArena<Element, InlineArray<n, Store.Generational.Handle?>>(
+            public init(minimumCapacity: Index<Element>.Count) throws(__TreePosition.Error) {
+                _arena = try __TreeArena<Element, InlineArray<n, Store.Generational.Handle?>>(
                     minimumCapacity: minimumCapacity
                 )
             }
@@ -28,8 +28,8 @@
             }
 
             @inlinable
-            public init(minimumCapacity: Index<Element>.Count) where Element: Copyable {
-                _arena = __TreeArena<Element, InlineArray<n, Store.Generational.Handle?>>(
+            public init(minimumCapacity: Index<Element>.Count) throws(__TreePosition.Error) where Element: Copyable {
+                _arena = try __TreeArena<Element, InlineArray<n, Store.Generational.Handle?>>(
                     minimumCapacity: minimumCapacity
                 )
             }
@@ -64,7 +64,7 @@
         }
 
         @inlinable
-        public mutating func _removeNode(_ handle: Store.Generational.Handle) -> Element {
+        public mutating func _removeNode(_ handle: Store.Generational.Handle) -> Element? {
             _arena.remove(handle)
         }
 
@@ -80,7 +80,7 @@
         public func _withElement<R: ~Copyable>(
             at handle: Store.Generational.Handle,
             _ body: (borrowing Element) -> R
-        ) -> R {
+        ) -> R? {
             _arena.withElement(at: handle, body)
         }
 
@@ -88,7 +88,7 @@
         public mutating func _withElementMut<R: ~Copyable>(
             at handle: Store.Generational.Handle,
             _ body: (inout Element) -> R
-        ) -> R {
+        ) -> R? {
             _arena.withElement(mutatingAt: handle, body)
         }
 
@@ -97,7 +97,7 @@
             at handle: Store.Generational.Handle,
             address: __TreeNChildSlot<n>
         ) -> Store.Generational.Handle? {
-            _arena.links(at: handle) { $0[address.index] }
+            _arena.links(at: handle) { $0[address] }.flatMap { $0 }
         }
 
         @inlinable
@@ -105,17 +105,21 @@
             to parent: Store.Generational.Handle,
             at address: __TreeNChildSlot<n>
         ) throws(__TreePosition.Error) {
-            let occupied = _arena.links(at: parent) { $0[address.index] != nil }
+            guard let occupied = _arena.links(at: parent, { $0[address] != nil }) else {
+                throw .invalidPosition
+            }
             if occupied { throw .slotOccupied }
         }
 
         @inlinable
+        @discardableResult
         public mutating func _linkChild(
             _ child: Store.Generational.Handle,
             to parent: Store.Generational.Handle,
             at address: __TreeNChildSlot<n>
-        ) {
-            _arena.links(mutatingAt: parent) { $0[address.index] = child }
+        ) -> Bool {
+            _arena.contains(child)
+                && _arena.links(mutatingAt: parent) { $0[address] = child } != nil
         }
 
         @inlinable
@@ -123,28 +127,31 @@
             _ child: Store.Generational.Handle,
             from parent: Store.Generational.Handle
         ) {
-            _arena.links(mutatingAt: parent) { links in
-                if let slot = links.indices.first(where: { links[$0] == child }) {
+            _ = _arena.links(mutatingAt: parent) { links in
+                for slot in links.indices where links[slot] == child {
                     links[slot] = nil
+                    return
                 }
             }
         }
 
         @inlinable
-        public func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count {
+        public func _childCount(at handle: Store.Generational.Handle) -> Index<Element>.Count? {
             _arena.links(at: handle) { links in
-                let occupied = links.indices.count { links[$0] != nil }
-                return Index<Element>.Count(UInt(occupied))
+                var occupied: UInt = 0
+                for slot in links.indices where links[slot] != nil { occupied &+= 1 }
+                return Index<Element>.Count(occupied)
             }
         }
 
         @inlinable
+        @inline(__always)
         public func _forEachChild(
             at handle: Store.Generational.Handle,
             _ body: (Store.Generational.Handle) -> Void
         ) {
-            _arena.links(at: handle) { links in
-                for slot in 0..<n {
+            _ = _arena.links(at: handle) { links in
+                for slot in links.indices {
                     if let child = links[slot] { body(child) }
                 }
             }

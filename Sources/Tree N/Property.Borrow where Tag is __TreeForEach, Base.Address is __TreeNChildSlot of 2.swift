@@ -8,20 +8,19 @@
 
         @inlinable
         public func `in`(_ body: (borrowing Base.Element) -> Void) {
-            guard let root = base.value.root else { return }
             var pending = Stack<__TreePosition>()
-            var current: __TreePosition? = root
+            var current = base.value.root
 
-            while current != nil || !pending.isEmpty {
+            while true {
 
                 while let c = current {
                     pending.push(c)
                     current = base.value._child(of: c, at: .left)
                 }
 
-                guard let c = pending.pop() else { break }
+                guard let c = pending.pop() else { return }
                 if let handle = base.value._liveHandle(c) {
-                    base.value._withElement(at: handle) { body($0) }
+                    _ = base.value._withElement(at: handle) { body($0) }
                 }
                 current = base.value._child(of: c, at: .right)
             }

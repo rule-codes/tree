@@ -1,0 +1,58 @@
+[
+  {
+    "place": "Sources/Tree N/InlineArray.swift subscript index",
+    "digest": "5956fe2334224bb7-87c19cb39ede5540",
+    "claim": "safe",
+    "reason": "__TreeNChildSlot<count>.index is at least 0 and below count: init(_:) returns nil for any other index, and init(__unchecked:) is called only by the named slots, with constants below the 2, 3 or 4 of their extension.",
+    "writer": 9915
+  },
+  {
+    "place": "Sources/Tree N/InlineArray.swift subscript index",
+    "digest": "bb476340b4e5fbca-87c19cb39ede5540",
+    "claim": "safe",
+    "reason": "__TreeNChildSlot<count>.index is at least 0 and below count: init(_:) returns nil for any other index, and init(__unchecked:) is called only by the named slots, with constants below the 2, 3 or 4 of their extension.",
+    "writer": 9915
+  },
+  {
+    "place": "Sources/Tree/__TreeArena.swift _fitting precondition",
+    "digest": "6d110eb2463ca4fc-7a816b21ad1d46ff",
+    "claim": "safe",
+    "reason": "Two callers reach it. init() asks for one node, which always fits. _double(_:) asks for twice the nodes an arena holds in memory, and an arena of half the address space cannot stand in memory. A capacity from outside goes through _slots(_:), which throws.",
+    "writer": 9915
+  },
+  {
+    "place": "Sources/Tree/__TreeArena.swift _modify call",
+    "digest": "e3911c9c5091839a-0dc086124398505a",
+    "claim": "safe",
+    "reason": "The condition on the same line, $0.contains(handle), gives nil for every handle whose node is gone; the subscript asks for no more than that.",
+    "writer": 9915
+  },
+  {
+    "place": "Sources/Tree/__TreeArena.swift _read call",
+    "digest": "6cf21b60567b7aa4-8743a16dd356156d",
+    "claim": "safe",
+    "reason": "The condition on the same line, $0.contains(handle), gives nil for every handle whose node is gone; the subscript asks for no more than that.",
+    "writer": 9915
+  },
+  {
+    "place": "Sources/Tree/__TreeArena.swift insert call",
+    "digest": "8279d865143cf351-2fe626f3f20101e4",
+    "claim": "safe",
+    "reason": "insert(_:links:parent:) tests count == capacity on the line before and calls _double(_:) there, which reserves twice the capacity, so a slot is free.",
+    "writer": 9915
+  },
+  {
+    "place": "Sources/Tree/__TreeArena.swift links call",
+    "digest": "256cc13c561ac9c2-d3a36a4128e21773",
+    "claim": "safe",
+    "reason": "The condition on the same line, $0.contains(handle), gives nil for every handle whose node is gone; the subscript asks for no more than that.",
+    "writer": 9915
+  },
+  {
+    "place": "Sources/Tree/__TreeArena.swift withElement call",
+    "digest": "5fcda762442cd8a5-264f4f211242697b",
+    "claim": "safe",
+    "reason": "The condition on the same line, $0.contains(handle), gives nil for every handle whose node is gone; the subscript asks for no more than that.",
+    "writer": 9915
+  }
+]

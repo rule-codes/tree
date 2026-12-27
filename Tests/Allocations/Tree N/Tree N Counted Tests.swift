@@ -27,7 +27,7 @@
         func `__Tree.init(minimumCapacity:) of a binary tree`() {
             let capacity = Self.capacity
             Self.record("__Tree.init(minimumCapacity: Index::Index<Element>.Count)", expected: 4) {
-                Benchmark.consume(Binary(minimumCapacity: capacity))
+                do { Benchmark.consume(try Binary(minimumCapacity: capacity)) } catch {}
             }
         }
 
@@ -45,7 +45,7 @@
         func `__TreeColumn.N.init(minimumCapacity:)`() {
             let capacity = Self.capacity
             Self.record("__TreeColumn.N.init(minimumCapacity: Index<Element>.Count)", expected: 4) {
-                Benchmark.consume(__TreeColumn.N<Int, 2>(minimumCapacity: capacity))
+                do { Benchmark.consume(try __TreeColumn.N<Int, 2>(minimumCapacity: capacity)) } catch {}
             }
         }
 

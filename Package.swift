@@ -98,7 +98,6 @@ let package = Package(
                 .product(name: "Store", package: "store"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Tagged", package: "tagged"),
             ]
         ),
@@ -131,6 +130,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Tree Keyed"),
                 .product(name: "Difference", package: "difference", condition: .when(traits: ["Dictionary"])),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Dictionary"])),
                 .product(name: "Index Test Support", package: "index", condition: .when(traits: ["Dictionary"])),
                 .product(name: "Sequence", package: "sequence", condition: .when(traits: ["Dictionary"])),
             ],
@@ -160,6 +160,7 @@ let package = Package(
             name: "Tree N Tests",
             dependencies: [
                 .target(name: "Tree N"),
+                .product(name: "Index", package: "index", condition: .when(traits: ["Sequence"])),
                 .product(name: "Index Test Support", package: "index", condition: .when(traits: ["Sequence"])),
                 .product(name: "Array", package: "array", condition: .when(traits: ["Sequence"])),
                 .product(name: "Buffer", package: "buffer", condition: .when(traits: ["Sequence"])),

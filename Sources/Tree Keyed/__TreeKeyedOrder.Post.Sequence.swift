@@ -10,7 +10,7 @@
             @usableFromInline
             let tree: __Tree<S>
 
-            @usableFromInline
+            @inlinable
             init(tree: __Tree<S>) { self.tree = tree }
         }
     }
@@ -23,6 +23,7 @@
 
         @_lifetime(borrow self)
         @_implements(Iterable,makeIterator())
+        @inlinable
         public borrowing func iterableMakeIterator()
             -> Iterator::Iterator.Materializing<__TreeKeyedOrder.Post.Iterator<S>>
         {
@@ -35,6 +36,7 @@
         @_implements(Sequenceable,Iterator)
         public typealias SequenceableIterator = __TreeKeyedOrder.Post.Iterator<S>
 
+        @inlinable
         public consuming func makeIterator() -> __TreeKeyedOrder.Post.Iterator<S> {
             __TreeKeyedOrder.Post.Iterator<S>(tree: tree)
         }

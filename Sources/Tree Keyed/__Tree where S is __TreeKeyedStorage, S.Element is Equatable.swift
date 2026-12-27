@@ -1,6 +1,7 @@
 #if Dictionary
     extension __Tree where S: __TreeKeyedStorage, S.Element: Equatable & Copyable {
 
+        @inlinable
         public static func diff(
             from old: borrowing Self,
             to new: borrowing Self
@@ -41,10 +42,10 @@
                         path: [Key]
                     )] = [(oldRoot, newRoot, [])]
 
-                while let (oldPos, newPos, path) = pending.popLast() {
-                    guard let oldChildren = old.children(of: oldPos), let newChildren = new.children(of: newPos)
-                    else { continue }
-
+                while let (oldPos, newPos, path) = pending.popLast(),
+                    let oldChildren = old.children(of: oldPos),
+                    let newChildren = new.children(of: newPos)
+                {
                     for (key, oldChildPos) in oldChildren {
                         let childPath = path + [key]
 

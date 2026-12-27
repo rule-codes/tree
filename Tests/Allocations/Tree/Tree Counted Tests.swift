@@ -40,7 +40,7 @@
             return Self.handle(slot)
         }
 
-        mutating func _removeNode(_ handle: Store.Generational.Handle) -> Int {
+        mutating func _removeNode(_ handle: Store.Generational.Handle) -> Int? {
             occupied[handle.index] = false
             return values[handle.index]
         }
@@ -55,11 +55,11 @@
             return parent < 0 ? nil : Self.handle(parent)
         }
 
-        func _withElement<R: ~Copyable>(at handle: Store.Generational.Handle, _ body: (borrowing Int) -> R) -> R {
+        func _withElement<R: ~Copyable>(at handle: Store.Generational.Handle, _ body: (borrowing Int) -> R) -> R? {
             body(values[handle.index])
         }
 
-        mutating func _withElementMut<R: ~Copyable>(at handle: Store.Generational.Handle, _ body: (inout Int) -> R) -> R {
+        mutating func _withElementMut<R: ~Copyable>(at handle: Store.Generational.Handle, _ body: (inout Int) -> R) -> R? {
             body(&values[handle.index])
         }
 
@@ -72,8 +72,9 @@
             if links[2 * parent.index + address] >= 0 { throw .slotOccupied }
         }
 
-        mutating func _linkChild(_ child: Store.Generational.Handle, to parent: Store.Generational.Handle, at address: Int) {
+        mutating func _linkChild(_ child: Store.Generational.Handle, to parent: Store.Generational.Handle, at address: Int) -> Bool {
             links[2 * parent.index + address] = child.index
+            return true
         }
 
         mutating func _unlinkChild(_ child: Store.Generational.Handle, from parent: Store.Generational.Handle) {
@@ -82,7 +83,7 @@
             }
         }
 
-        func _childCount(at handle: Store.Generational.Handle) -> Index<Int>.Count {
+        func _childCount(at handle: Store.Generational.Handle) -> Index<Int>.Count? {
             Index<Int>.Count(UInt((0..<2).count { links[2 * handle.index + $0] >= 0 }))
         }
 
