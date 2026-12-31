@@ -45,4 +45,6 @@
             return tree._value(of: handle)
         }
     }
+
+    extension __TreeKeyedOrder.Post.Iterator: Swift.Sendable where S: Swift.Sendable {}
 #endif

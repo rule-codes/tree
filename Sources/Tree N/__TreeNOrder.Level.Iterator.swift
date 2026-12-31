@@ -47,4 +47,6 @@
             return tree._value(of: handle)
         }
     }
+
+    extension __TreeNOrder.Level.Iterator: Swift.Sendable where S: Swift.Sendable {}
 #endif

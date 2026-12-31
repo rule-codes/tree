@@ -38,4 +38,6 @@
             __TreeNOrder.In.Sequence<S>(tree: tree)
         }
     }
+
+    extension __TreeNOrder.Traversal: Swift.Sendable where S: Swift.Sendable {}
 #endif

@@ -41,4 +41,6 @@
             __TreeKeyedOrder.Pre.Iterator<S>(tree: tree)
         }
     }
+
+    extension __TreeKeyedOrder.Pre.Sequence: Swift.Sendable where S: Swift.Sendable {}
 #endif

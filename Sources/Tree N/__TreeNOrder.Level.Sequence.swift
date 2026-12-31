@@ -41,4 +41,6 @@
             __TreeNOrder.Level.Iterator<S>(tree: tree)
         }
     }
+
+    extension __TreeNOrder.Level.Sequence: Swift.Sendable where S: Swift.Sendable {}
 #endif

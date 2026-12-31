@@ -41,4 +41,6 @@
             return value
         }
     }
+
+    extension __TreeNOrder.Pre.Iterator: Swift.Sendable where S: Swift.Sendable {}
 #endif

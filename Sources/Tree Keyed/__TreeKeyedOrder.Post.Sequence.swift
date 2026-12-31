@@ -41,4 +41,6 @@
             __TreeKeyedOrder.Post.Iterator<S>(tree: tree)
         }
     }
+
+    extension __TreeKeyedOrder.Post.Sequence: Swift.Sendable where S: Swift.Sendable {}
 #endif

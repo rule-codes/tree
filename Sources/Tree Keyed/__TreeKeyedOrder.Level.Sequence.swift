@@ -41,4 +41,6 @@
             __TreeKeyedOrder.Level.Iterator<S>(tree: tree)
         }
     }
+
+    extension __TreeKeyedOrder.Level.Sequence: Swift.Sendable where S: Swift.Sendable {}
 #endif

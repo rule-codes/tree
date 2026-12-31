@@ -41,4 +41,6 @@
             return tree._value(of: c)
         }
     }
+
+    extension __TreeNOrder.In.Iterator: Swift.Sendable where S: Swift.Sendable {}
 #endif

@@ -41,4 +41,6 @@
             __TreeNOrder.Post.Iterator<S>(tree: tree)
         }
     }
+
+    extension __TreeNOrder.Post.Sequence: Swift.Sendable where S: Swift.Sendable {}
 #endif

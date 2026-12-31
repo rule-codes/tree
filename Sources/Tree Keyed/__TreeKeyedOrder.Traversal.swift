@@ -30,4 +30,6 @@
             __TreeKeyedOrder.Level.Sequence<S>(tree: tree)
         }
     }
+
+    extension __TreeKeyedOrder.Traversal: Swift.Sendable where S: Swift.Sendable {}
 #endif

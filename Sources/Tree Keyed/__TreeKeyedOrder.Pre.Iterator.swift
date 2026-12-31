@@ -43,4 +43,6 @@
             return value
         }
     }
+
+    extension __TreeKeyedOrder.Pre.Iterator: Swift.Sendable where S: Swift.Sendable {}
 #endif
