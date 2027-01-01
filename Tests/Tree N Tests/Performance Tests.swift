@@ -8,7 +8,7 @@
     enum `Performance Tests` {}
 
     extension `Performance Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Tree Binary Performance Tests` {
 
             @Test
@@ -324,7 +324,7 @@
     }
 
     extension `Performance Tests` {
-        @Suite(.serialized)
+        @Suite
         struct `Tree Binary Stats Tests` {
 
             static func completeBinaryTree(
