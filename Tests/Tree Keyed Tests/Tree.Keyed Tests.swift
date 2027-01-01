@@ -1,6 +1,7 @@
 #if Dictionary
     import Index_Test_Support
     import Sequence
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import Tree_Keyed
@@ -794,7 +795,7 @@
 
     extension `Tree.Keyed Tests`.Integration {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `forEach async visits all nodes with correct key paths`() async throws {
             let tree = try makeGraphParityTree()
             var visited: [([String], Int)] = []
@@ -809,7 +810,7 @@
             #expect(visited[4].0 == ["b"] && visited[4].1 == 2)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `map async with recursivelyApply matches sync behavior`() async throws {
             let tree = try makeGraphParityTree()
 
@@ -908,7 +909,7 @@
             #expect(dense["a", "x"] == 10)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `async map and compactMap give what the sync ones give`() async throws {
             let tree = try makeGraphParityTree()
 
@@ -1177,7 +1178,7 @@
             #expect(tree.isEmpty)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an empty tree calls no asynchronous body`() async {
             let tree = __Tree<__TreeColumn.Keyed<Int, String>>()
             #expect(await tree.compactMap { (_: [String], value: Int) async in Optional(value) }.isEmpty)

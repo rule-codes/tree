@@ -1,5 +1,6 @@
 import Index
 import Memory
+import Standard_Library_Extensions_Test_Support
 import Store
 import Testing
 import Tree
@@ -17,7 +18,7 @@ struct `__TreeArena Tests` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an insert stops where the grown arena does not fit in the address space`() async {
         await #expect(processExitsWith: .failure) {
             __TreeArena<Int, Int>._fitting { () throws(Memory.Pool.Error) in throw .invalidCapacity }

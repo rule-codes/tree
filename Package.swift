@@ -73,6 +73,7 @@ let package = Package(
             url: "https://github.com/rule-codes/array",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -99,6 +100,7 @@ let package = Package(
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .target(
@@ -133,6 +135,7 @@ let package = Package(
                 .product(name: "Index", package: "index", condition: .when(traits: ["Dictionary"])),
                 .product(name: "Index Test Support", package: "index", condition: .when(traits: ["Dictionary"])),
                 .product(name: "Sequence", package: "sequence", condition: .when(traits: ["Dictionary"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Dictionary"])),
             ],
             path: "Tests/Tree Keyed Tests"
         ),
