@@ -300,7 +300,7 @@ extension `Tree Tests`.`Edge Case` {
     @Test
     func `a handle past the largest index is no node`() throws {
         let tree = try `Tree Tests`.makeNested()
-        let position = tree._position(of: Store.Generational.Handle(index: Ordinal(.max), generation: Cardinal(UInt.max)))
+        let position = tree._position(of: Store.Generational.Handle(index: Ordinal.max, generation: Cardinal(UInt.max)))
         #expect(position.token == -1)
         #expect(tree.peek(at: position) == nil)
         #expect(tree._liveHandle(position) == nil)
